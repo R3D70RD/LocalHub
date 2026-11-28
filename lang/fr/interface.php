@@ -49,6 +49,7 @@ return [
     'inactive' => 'Inactive',
     'image' => 'Image',
     'images' => 'Images (max. 6)',
+    'images_max' => 'Vous ne pouvez pas téléverser plus de :max images.',
     'existing_images' => 'Images existantes',
     'delete_image' => 'Supprimer l’image',
     'save' => 'Enregistrer',
@@ -286,4 +287,7 @@ return [
     'no_conversations' => 'Aucune conversation.',
     'conversation_with' => 'Conversation avec :name',
     'conversation_self' => 'Vous ne pouvez pas vous envoyer un message à vous-même.',
+
+    // API
+    'idempotency_key_invalid' => 'La clé d’idempotence est invalide (255 caractères alphanumériques au maximum).',
 ];

@@ -11,6 +11,7 @@ use App\Models\Outil;
 use App\Models\Publication;
 use App\Models\Rencontre;
 use App\Models\User;
+use App\Support\Pagination;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -43,7 +44,7 @@ class FeedService
     public function fil(?User $lecteur, array $filtres = []): LengthAwarePaginator
     {
         $scope = $this->normaliserScope($filtres['scope'] ?? null);
-        $parPage = max(1, min(50, (int) ($filtres['par_page'] ?? 10)));
+        $parPage = Pagination::parPage($filtres['par_page'] ?? null, 10);
 
         $requete = Publication::query()
             ->with([
@@ -72,7 +73,7 @@ class FeedService
     public function filUnifie(?User $lecteur, array $filtres = []): LengthAwarePaginator
     {
         $scope = $this->normaliserScope($filtres['scope'] ?? null);
-        $parPage = max(1, min(50, (int) ($filtres['par_page'] ?? 10)));
+        $parPage = Pagination::parPage($filtres['par_page'] ?? null, 10);
         $recherche = $filtres['q'] ?? null;
 
         $sources = [

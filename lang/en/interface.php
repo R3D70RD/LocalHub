@@ -49,6 +49,7 @@ return [
     'inactive' => 'Inactive',
     'image' => 'Image',
     'images' => 'Images (max. 6)',
+    'images_max' => 'You cannot upload more than :max images.',
     'existing_images' => 'Existing images',
     'delete_image' => 'Delete image',
     'save' => 'Save',
@@ -286,4 +287,7 @@ return [
     'no_conversations' => 'No conversations.',
     'conversation_with' => 'Conversation with :name',
     'conversation_self' => 'You cannot message yourself.',
+
+    // API
+    'idempotency_key_invalid' => 'The idempotency key is invalid (255 alphanumeric characters maximum).',
 ];
