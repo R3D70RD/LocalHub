@@ -35,7 +35,6 @@ class EnregistrerPublicationRequest extends FormRequest
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'images' => ['nullable', 'array', 'max:'.self::IMAGES_MAX],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-            'statut' => ['nullable', Rule::in(['active', 'inactif'])],
         ];
     }
 

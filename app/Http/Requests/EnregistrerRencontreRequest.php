@@ -39,7 +39,6 @@ class EnregistrerRencontreRequest extends FormRequest
             'capacite' => ['nullable', 'integer', 'min:1', 'max:1000'],
             'interets' => ['nullable', 'array', 'max:12'],
             'interets.*' => ['string', 'max:40'],
-            'statut' => ['nullable', Rule::in(['ouverte', 'complete', 'annulee'])],
         ];
     }
 }

@@ -193,7 +193,7 @@ Objectif : polir le produit jusqu'à ce qu'il soit prêt à être mis en ligne, 
 - [ ] Refonte de l'interface — animations, nouveau look and feel plus convivial et attractif ; changement de la mise en page **sans modification de la logique de la base de données**
 - [ ] Sécurité — durcissement de l'autorisation et des policies, validation des entrées, en-têtes HTTP, gestion des secrets et revue des endpoints
   - [x] Étape 1/8 — Validation des entrées et stabilité (pagination bornée, plafond d'images combiné, `q` tronqué/jokers neutralisés, `Idempotency-Key` validée, identifiants d'API numériques)
-  - [ ] Étape 2/8 — Visibilité et intégrité de la modération (`statut` respecté, propriétaires ne pouvant plus réactiver un contenu masqué)
+  - [x] Étape 2/8 — Visibilité et intégrité de la modération (`statut` respecté par tous les `show`, outils masqués bloqués, propriétaires ne pouvant plus réactiver un contenu masqué ni forcer un statut)
   - [ ] Étape 3/8 — Blocages et auto-traitement (messagerie, offres, prêts, inscriptions)
   - [ ] Étape 4/8 — Modération réservée aux admins et policies restantes
   - [ ] Étape 5/8 — En-têtes HTTP de base et durcissement Apache

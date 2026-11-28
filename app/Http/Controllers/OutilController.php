@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\EnregistrerOutilRequest;
 use App\Models\Outil;
+use App\Services\FeedService;
 use App\Services\OutilService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -11,7 +12,10 @@ use Illuminate\Http\Request;
 
 class OutilController extends Controller
 {
-    public function __construct(private readonly OutilService $outils) {}
+    public function __construct(
+        private readonly OutilService $outils,
+        private readonly FeedService $feed,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -46,8 +50,10 @@ class OutilController extends Controller
             ->with('status', __('interface.tool_created'));
     }
 
-    public function show(Outil $outil): View
+    public function show(Request $request, Outil $outil): View
     {
+        abort_unless($this->feed->peutVoirEntite($request->user(), $outil), 404);
+
         $outil->load(['proprietaire', 'categorie', 'medias']);
 
         return view('outils.show', [

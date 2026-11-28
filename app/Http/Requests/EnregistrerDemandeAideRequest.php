@@ -24,7 +24,6 @@ class EnregistrerDemandeAideRequest extends FormRequest
             'portee' => ['nullable', Rule::in(['quartier', 'ville', 'pays'])],
             'urgent' => ['nullable', 'boolean'],
             'date_limite' => ['nullable', 'date', 'after_or_equal:today'],
-            'statut' => ['nullable', Rule::in(['ouverte', 'pourvue', 'fermee'])],
         ];
     }
 }

@@ -12,6 +12,7 @@ use App\Models\Publication;
 use App\Models\Rencontre;
 use App\Models\User;
 use App\Support\Pagination;
+use BackedEnum;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -208,20 +209,20 @@ class FeedService
      */
     public function peutVoir(?User $lecteur, Publication $publication): bool
     {
-        if ($publication->date_creation === null || $publication->statut !== 'active') {
-            return false;
-        }
-
-        return $this->peutVoirEntite($lecteur, $publication);
+        return $publication->date_creation !== null && $this->peutVoirEntite($lecteur, $publication);
     }
 
     /**
      * Règle de visibilité générique, réutilisée par toutes les entités de
      * contenu (publication, outil, aide, marché, événement, rencontre).
+     *
+     * Le statut fait partie de la règle : un contenu masqué par la modération
+     * (ou annulé/fermé par son auteur) ne doit plus être accessible par son
+     * identifiant, même si sa portée géographique correspond.
      */
     public function peutVoirEntite(?User $lecteur, Model $entite): bool
     {
-        if ($entite->portee === null) {
+        if (! $this->statutVisible($entite) || $entite->portee === null) {
             return false;
         }
 
@@ -237,6 +238,36 @@ class FeedService
             PorteeVisibilite::PAYS => $lecteur->ville?->region?->pays?->id_pays !== null
                 && (int) $entite->id_pays === (int) $lecteur->ville->region->pays->id_pays,
         };
+    }
+
+    /**
+     * Statuts pour lesquels une entité reste consultable. Un statut absent de
+     * cette liste (ex. `inactif`, `annule`, `fermee`) rend le contenu invisible.
+     */
+    private function statutVisible(Model $entite): bool
+    {
+        $visibles = match (true) {
+            $entite instanceof Publication => ['active'],
+            $entite instanceof Outil => ['actif'],
+            $entite instanceof DemandeAide => ['ouverte', 'pourvue'],
+            $entite instanceof Annonce => ['active'],
+            $entite instanceof Evenement => ['actif'],
+            $entite instanceof Rencontre => ['ouverte', 'complete'],
+            default => null,
+        };
+
+        // Entité inconnue : on conserve la règle géographique seule.
+        if ($visibles === null) {
+            return true;
+        }
+
+        $statut = $entite->statut;
+
+        if ($statut instanceof BackedEnum) {
+            $statut = $statut->value;
+        }
+
+        return in_array((string) $statut, $visibles, true);
     }
 
     public function normaliserScope(?string $scope): string

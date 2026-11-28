@@ -65,7 +65,7 @@ class EvenementService extends ContenuService
     {
         $timezone = $donnees['timezone_id'] ?? $evenement->timezone_id;
         $valeurs = Arr::only($donnees, [
-            'titre', 'description', 'id_categorie', 'portee', 'lieu', 'capacite', 'statut',
+            'titre', 'description', 'id_categorie', 'portee', 'lieu', 'capacite',
         ]);
 
         if (array_key_exists('date_debut', $donnees)) {

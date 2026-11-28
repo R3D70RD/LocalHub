@@ -63,7 +63,7 @@ class AnnonceService extends ContenuService
     public function mettreAJour(Annonce $annonce, array $donnees): Annonce
     {
         $autorisees = Arr::only($donnees, [
-            'titre', 'description', 'id_categorie', 'portee', 'type_annonce', 'prix', 'statut',
+            'titre', 'description', 'id_categorie', 'portee', 'type_annonce', 'prix',
         ]);
 
         $nullable = ['id_categorie', 'prix'];

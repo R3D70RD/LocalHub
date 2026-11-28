@@ -24,7 +24,6 @@ class EnregistrerAnnonceRequest extends FormRequest
             'portee' => ['nullable', Rule::in(['quartier', 'ville', 'pays'])],
             'type_annonce' => ['nullable', Rule::in(['vente', 'don', 'recherche'])],
             'prix' => ['nullable', 'numeric', 'min:0'],
-            'statut' => ['nullable', Rule::in(['active', 'inactif'])],
         ];
     }
 }

@@ -61,7 +61,7 @@ class RencontreService extends ContenuService
     public function mettreAJour(Rencontre $rencontre, array $donnees): Rencontre
     {
         $valeurs = Arr::only($donnees, [
-            'titre', 'description', 'id_categorie', 'portee', 'lieu', 'capacite', 'statut',
+            'titre', 'description', 'id_categorie', 'portee', 'lieu', 'capacite',
         ]);
 
         if (array_key_exists('date_heure', $donnees)) {

@@ -84,7 +84,7 @@ class OutilService
     {
         return DB::transaction(function () use ($outil, $donnees, $images) {
             $autorisees = Arr::only($donnees, [
-                'titre', 'description', 'id_categorie', 'portee', 'etat', 'caution', 'disponible', 'statut',
+                'titre', 'description', 'id_categorie', 'portee', 'etat', 'caution', 'disponible',
             ]);
 
             $nullable = ['id_categorie', 'caution'];

@@ -27,7 +27,6 @@ class EnregistrerEvenementRequest extends FormRequest
             'timezone_id' => ['nullable', 'timezone'],
             'lieu' => ['nullable', 'string', 'max:255'],
             'capacite' => ['nullable', 'integer', 'min:1', 'max:5000'],
-            'statut' => ['nullable', Rule::in(['actif', 'annule'])],
         ];
     }
 }

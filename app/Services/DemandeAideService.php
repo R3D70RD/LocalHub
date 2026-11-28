@@ -55,7 +55,7 @@ class DemandeAideService extends ContenuService
     public function mettreAJour(DemandeAide $demande, array $donnees): DemandeAide
     {
         $autorisees = Arr::only($donnees, [
-            'titre', 'description', 'id_categorie', 'portee', 'urgent', 'date_limite', 'statut',
+            'titre', 'description', 'id_categorie', 'portee', 'urgent', 'date_limite',
         ]);
 
         $nullable = ['id_categorie', 'date_limite'];

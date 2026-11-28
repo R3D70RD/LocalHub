@@ -60,15 +60,6 @@
             @error('date_heure') <p class="{{ $errorClass }}">{{ $message }}</p> @enderror
         </div>
 
-        <div>
-            <label for="statut" class="{{ $labelClass }}">{{ __('interface.status') }}</label>
-            <select id="statut" name="statut" class="{{ $inputClass }}">
-                <option value="active" @selected(old('statut', $publication?->statut ?? 'active') === 'active')>{{ __('interface.active') }}</option>
-                <option value="inactif" @selected(old('statut', $publication?->statut ?? 'active') === 'inactif')>{{ __('interface.inactive') }}</option>
-            </select>
-            @error('statut') <p class="{{ $errorClass }}">{{ $message }}</p> @enderror
-        </div>
-
         <div class="sm:col-span-2">
             <label for="images" class="{{ $labelClass }}">{{ __('interface.images') }}</label>
             <input id="images" name="images[]" type="file" multiple
