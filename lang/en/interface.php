@@ -22,7 +22,7 @@ return [
     'publications_intro_guest' => 'Discover country-wide posts. Sign in to see posts from your city and neighbourhood.',
     'guest_country_only' => 'You are not signed in: only country-wide posts are shown. Sign in to see posts from your city and neighbourhood.',
     'new_publication' => 'New post',
-    'search' => 'Search posts',
+    'search' => 'Search',
     'search_placeholder' => 'Title or description…',
     'searching' => 'Searching...',
     'no_results' => 'No results.',

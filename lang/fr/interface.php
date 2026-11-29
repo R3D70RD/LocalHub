@@ -22,7 +22,7 @@ return [
     'publications_intro_guest' => 'Découvrez les publications à l’échelle du pays. Connectez-vous pour voir celles de votre ville et de votre quartier.',
     'guest_country_only' => 'Vous n’êtes pas connecté : seules les publications à l’échelle du pays sont affichées. Connectez-vous pour voir les publications de votre ville et de votre quartier.',
     'new_publication' => 'Nouvelle publication',
-    'search' => 'Rechercher une publication',
+    'search' => 'Recherche',
     'search_placeholder' => 'Titre ou description…',
     'searching' => 'Recherche en cours...',
     'no_results' => 'Aucun résultat.',

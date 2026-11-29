@@ -27,10 +27,12 @@
     --lh-accent-text: #9a3412;
     --lh-on-accent: #ffffff;
     --lh-secondary: #15803d;
+    --lh-on-secondary: #ffffff;
     --lh-success-soft: #ecfdf5;
     --lh-success-border: #a7f3d0;
     --lh-success-text: #047857;
     --lh-danger: #e11d48;
+    --lh-on-danger: #ffffff;
     --lh-danger-hover: #be123c;
     --lh-danger-soft: #fff1f2;
     --lh-danger-border: #fecdd3;
@@ -61,10 +63,12 @@
     --lh-accent-text: #fdba74;
     --lh-on-accent: #1c1917;
     --lh-secondary: #34d399;
+    --lh-on-secondary: #1c1917;
     --lh-success-soft: rgba(52, 211, 153, 0.12);
     --lh-success-border: rgba(52, 211, 153, 0.3);
     --lh-success-text: #6ee7b7;
     --lh-danger: #f43f5e;
+    --lh-on-danger: #1c1917;
     --lh-danger-hover: #fb7185;
     --lh-danger-soft: rgba(244, 63, 94, 0.14);
     --lh-danger-border: rgba(244, 63, 94, 0.35);
@@ -150,6 +154,11 @@
         color: var(--lh-accent-text);
     }
 
+    input[type='checkbox'],
+    input[type='radio'] {
+        accent-color: var(--lh-accent);
+    }
+
     :focus-visible {
         outline: 2px solid var(--lh-accent);
         outline-offset: 2px;
@@ -181,6 +190,11 @@
         border-color: var(--lh-accent-border);
         box-shadow: var(--lh-shadow-lg);
         transform: translateY(-2px);
+    }
+
+    .lh-card-accent {
+        background-color: var(--lh-accent-soft);
+        border-color: var(--lh-accent-border);
     }
 
     .lh-subtle {
@@ -236,7 +250,7 @@
 
     .lh-btn-danger {
         background-color: var(--lh-danger);
-        color: #fff;
+        color: var(--lh-on-danger);
     }
 
     .lh-btn-danger:hover {
@@ -261,6 +275,31 @@
 
     .lh-input::placeholder {
         color: var(--lh-faint);
+    }
+
+    .lh-file {
+        width: 100%;
+        color: var(--lh-muted);
+        font-size: 0.875rem;
+    }
+
+    .lh-file::file-selector-button {
+        margin-right: 0.75rem;
+        padding: 0.45rem 0.7rem;
+        border: 1px solid var(--lh-border-strong);
+        border-radius: var(--lh-radius-btn);
+        background-color: var(--lh-subtle);
+        color: var(--lh-text);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .lh-file::file-selector-button:hover {
+        background-color: var(--lh-accent-soft);
+        border-color: var(--lh-accent-border);
+        color: var(--lh-accent-text);
     }
 
     .lh-input:focus {
@@ -488,10 +527,24 @@
         height: 2rem;
         border-radius: 999px;
         background-color: var(--lh-secondary);
-        color: #fff;
+        color: var(--lh-on-secondary);
         font-size: 0.75rem;
         font-weight: 700;
         flex-shrink: 0;
+    }
+
+    .lh-badge-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1rem;
+        padding: 0 0.25rem;
+        border-radius: 999px;
+        background-color: var(--lh-danger);
+        color: var(--lh-on-danger);
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1;
     }
 
     .lh-header {
@@ -562,7 +615,8 @@
     }
 
     .form-group input,
-    .form-group select {
+    .form-group select,
+    .form-group textarea {
         width: 100%;
         padding: 0.5rem 0.75rem;
         font-size: 0.875rem;
@@ -583,7 +637,8 @@
     }
 
     .form-group input:focus,
-    .form-group select:focus {
+    .form-group select:focus,
+    .form-group textarea:focus {
         outline: none;
         background-color: var(--lh-surface);
         border-color: var(--lh-accent);
@@ -643,6 +698,26 @@
     /* Animations */
     .lh-fade-up {
         animation: lh-rise 0.45s ease both;
+    }
+
+    .lh-fade-up:nth-child(2) {
+        animation-delay: 0.04s;
+    }
+
+    .lh-fade-up:nth-child(3) {
+        animation-delay: 0.08s;
+    }
+
+    .lh-fade-up:nth-child(4) {
+        animation-delay: 0.12s;
+    }
+
+    .lh-fade-up:nth-child(5) {
+        animation-delay: 0.16s;
+    }
+
+    .lh-fade-up:nth-child(6) {
+        animation-delay: 0.2s;
     }
 
     .lh-pulse {

@@ -14,10 +14,10 @@
          data-restaurer="{{ __('interface.traduction_restaurer') }}">
         <button type="button"
                 data-traduction-bouton
-                class="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">
+                class="lh-btn lh-btn-secondary lh-btn-sm">
             {{ __('interface.traduire') }}
         </button>
         <p data-traduction-texte hidden
-           class="mt-2 whitespace-pre-line rounded-md border border-slate-100 bg-slate-50 p-3 text-sm text-slate-700"></p>
+           class="mt-2 whitespace-pre-line lh-subtle p-3 text-sm text-slate-700"></p>
     </div>
 @endif

@@ -1,7 +1,7 @@
 @php
     use App\Models\Category;
 
-    $inputClass = 'w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-slate-500 focus:outline-none focus:ring-1 focus:ring-slate-500';
+    $inputClass = 'lh-input';
     $labelClass = 'mb-1 block text-sm font-medium text-slate-700';
     $errorClass = 'mt-1 text-sm text-rose-600';
 
@@ -64,7 +64,7 @@
             <label for="images" class="{{ $labelClass }}">{{ __('interface.images') }}</label>
             <input id="images" name="images[]" type="file" multiple
                    accept="image/jpeg,image/png,image/webp"
-                   class="block w-full text-sm text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-slate-900 file:px-3 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-slate-700">
+                   class="lh-file block">
             @error('images') <p class="{{ $errorClass }}">{{ $message }}</p> @enderror
             @error('images.*') <p class="{{ $errorClass }}">{{ $message }}</p> @enderror
         </div>
@@ -72,11 +72,11 @@
 
     <div class="flex items-center gap-3 pt-2">
         <button type="submit"
-                class="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">
+                class="lh-btn">
             {{ __('interface.save') }}
         </button>
         <a href="{{ route('publications.index') }}"
-           class="text-sm text-slate-600 hover:text-slate-900 hover:underline">
+           class="text-sm lh-muted hover:text-slate-900">
             {{ __('interface.cancel') }}
         </a>
     </div>

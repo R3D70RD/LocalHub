@@ -85,7 +85,7 @@
                         </svg>
                         @php($nonLues = auth()->user()->unreadNotifications()->count())
                         @if ($nonLues > 0)
-                            <span class="lh-pulse absolute -right-0.5 -top-0.5 inline-flex min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-semibold text-white">
+                            <span class="lh-badge-count lh-pulse absolute -right-0.5 -top-0.5">
                                 {{ $nonLues }}
                             </span>
                         @endif
@@ -104,7 +104,7 @@
                         </span>
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="lh-nav-link px-2 text-sm sm:px-3">
+                    <a href="{{ route('login') }}" class="lh-nav-link hidden px-2 text-sm sm:inline-flex sm:px-3">
                         {{ __('interface.nav_login') }}
                     </a>
                     <a href="{{ route('register') }}" class="lh-btn lh-btn-sm">
