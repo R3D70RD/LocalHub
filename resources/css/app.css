@@ -373,6 +373,145 @@
         text-underline-offset: 3px;
     }
 
+    /* Navigation et coque */
+    .lh-nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.55rem 0.75rem;
+        border: 1px solid transparent;
+        border-radius: var(--lh-radius-btn);
+        color: var(--lh-muted);
+        font-size: 0.875rem;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .lh-nav-link:hover {
+        background-color: var(--lh-subtle);
+        color: var(--lh-text);
+    }
+
+    .lh-nav-link-active {
+        background-color: var(--lh-accent-soft);
+        border-color: var(--lh-accent-border);
+        color: var(--lh-accent-text);
+        font-weight: 600;
+    }
+
+    .lh-nav-link-active:hover {
+        background-color: var(--lh-accent-soft);
+        color: var(--lh-accent-text);
+    }
+
+    .lh-nav-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.15rem;
+        font-size: 0.95rem;
+        line-height: 1;
+    }
+
+    .lh-icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border: 1px solid transparent;
+        border-radius: var(--lh-radius-btn);
+        background-color: transparent;
+        color: var(--lh-muted);
+        cursor: pointer;
+        transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .lh-icon-btn:hover {
+        background-color: var(--lh-subtle);
+        border-color: var(--lh-border);
+        color: var(--lh-text);
+    }
+
+    .lh-seg {
+        display: inline-flex;
+        padding: 3px;
+        background-color: var(--lh-subtle);
+        border: 1px solid var(--lh-border);
+        border-radius: var(--lh-radius-btn);
+        gap: 2px;
+    }
+
+    .lh-seg-btn {
+        padding: 0.25rem 0.6rem;
+        border-radius: calc(var(--lh-radius-btn) - 3px);
+        color: var(--lh-muted);
+        font-size: 0.75rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .lh-seg-btn:hover {
+        color: var(--lh-text);
+    }
+
+    .lh-seg-btn-active {
+        background-color: var(--lh-surface);
+        color: var(--lh-text);
+        font-weight: 700;
+        box-shadow: var(--lh-shadow);
+    }
+
+    .lh-brand-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: var(--lh-radius-btn);
+        background-color: var(--lh-accent);
+        color: var(--lh-on-accent);
+        font-family: var(--font-display);
+        font-size: 0.85rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        flex-shrink: 0;
+    }
+
+    .lh-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 999px;
+        background-color: var(--lh-secondary);
+        color: #fff;
+        font-size: 0.75rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .lh-header {
+        background-color: color-mix(in srgb, var(--lh-surface) 94%, transparent);
+        border-bottom: 1px solid var(--lh-border);
+        backdrop-filter: blur(10px);
+    }
+
+    .theme-icon-sun {
+        display: none;
+    }
+
+    [data-theme='dark'] .theme-icon-sun {
+        display: block;
+    }
+
+    [data-theme='dark'] .theme-icon-moon {
+        display: none;
+    }
+
     /* Authentification */
     .auth-wrapper {
         display: flex;
@@ -513,6 +652,18 @@
     .lh-flash {
         animation: lh-flash 1s ease;
     }
+}
+
+/* En mode sombre, les anciens boutons `bg-slate-900` deviennent une surface
+   claire : sans cette règle, `text-white` serait illisible. L'étape de refonte
+   page par page remplacera ces boutons par `.lh-btn`. */
+[data-theme='dark'] .bg-slate-900 {
+    background-color: var(--lh-subtle);
+    color: var(--lh-text);
+}
+
+[data-theme='dark'] .bg-slate-900:hover {
+    background-color: var(--lh-border);
 }
 
 /* Tailwind place les utilitaires dans `@layer utilities`. Cette règle non

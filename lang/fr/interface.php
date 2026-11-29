@@ -12,6 +12,8 @@ return [
     'nav_logout' => 'Se déconnecter',
     'language' => 'Langue',
     'apply' => 'Appliquer',
+    'tagline' => 'Plateforme de quartier',
+    'navigation' => 'Navigation',
 
     // Feed
     'publication' => 'Publications publiées',

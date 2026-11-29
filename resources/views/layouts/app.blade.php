@@ -29,124 +29,223 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
-    <header class="border-b border-slate-200 bg-white">
-        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <a href="{{ url('/') }}" class="text-lg font-semibold text-slate-900">
-                {{ config('app.name', 'LocalHub') }}
+    <header class="lh-header sticky top-0 z-40">
+        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+            <a href="{{ url('/') }}" class="flex min-w-0 items-center gap-2.5">
+                <span class="lh-brand-mark" aria-hidden="true">LH</span>
+                <span class="min-w-0 leading-tight">
+                    <span class="lh-brand block truncate text-base text-slate-900 sm:text-lg">
+                        {{ config('app.name', 'LocalHub') }}
+                    </span>
+                    <span class="hidden truncate text-[11px] lh-muted sm:block">
+                        {{ __('interface.tagline') }}
+                    </span>
+                </span>
             </a>
-            <nav class="flex flex-wrap items-center gap-2 text-sm">
-                <a href="{{ route('publications.index') }}"
-                   class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-                    {{ __('interface.nav_publications') }}
-                </a>
-                @if (Route::has('outils.index'))
-                    <a href="{{ route('outils.index') }}"
-                       class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-                        {{ __('interface.nav_tools') }}
-                    </a>
-                @endif
-                <a href="{{ route('demandes-aide.index') }}"
-                   class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-                    {{ __('interface.nav_help') }}
-                </a>
-                <a href="{{ route('annonces.index') }}"
-                   class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-                    {{ __('interface.nav_market') }}
-                </a>
-                <a href="{{ route('evenements.index') }}"
-                   class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-                    {{ __('interface.nav_events') }}
-                </a>
-                <a href="{{ route('rencontres.index') }}"
-                   class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-                    {{ __('interface.nav_meetups') }}
-                </a>
+
+            <div class="flex items-center gap-1 sm:gap-2">
+                <form method="post" action="{{ route('locale.update') }}"
+                      class="lh-seg hidden sm:inline-flex" aria-label="{{ __('interface.language') }}">
+                    @csrf
+                    <button type="submit" name="locale" value="fr"
+                            @class(['lh-seg-btn', 'lh-seg-btn-active' => app()->getLocale() === 'fr'])
+                            aria-pressed="{{ app()->getLocale() === 'fr' ? 'true' : 'false' }}">FR</button>
+                    <button type="submit" name="locale" value="en"
+                            @class(['lh-seg-btn', 'lh-seg-btn-active' => app()->getLocale() === 'en'])
+                            aria-pressed="{{ app()->getLocale() === 'en' ? 'true' : 'false' }}">EN</button>
+                </form>
+
+                <button type="button" data-theme-toggle
+                        class="lh-icon-btn"
+                        aria-pressed="false"
+                        aria-label="{{ __('interface.theme_switch_to_dark') }}"
+                        title="{{ __('interface.theme_switch_to_dark') }}"
+                        data-label-dark="{{ __('interface.theme_switch_to_dark') }}"
+                        data-label-light="{{ __('interface.theme_switch_to_light') }}">
+                    <svg class="theme-icon-moon h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8 8.4 8.4 0 1 0 20.2 14.6Z" />
+                    </svg>
+                    <svg class="theme-icon-sun h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                    </svg>
+                </button>
 
                 @auth
-                    @if (auth()->user()?->role === \App\Models\User::ROLE_MANAGER)
-                        <a href="{{ route('moderation.index') }}"
-                           class="rounded-md bg-amber-500 px-3 py-1.5 font-medium text-white hover:bg-amber-600">
-                            {{ __('interface.nav_moderation') }}
-                        </a>
-                    @endif
-                    @if (auth()->user()?->role === \App\Models\User::ROLE_MANAGER)
-                        <a href="{{ route('admin.index') }}"
-                           class="rounded-md bg-amber-500 px-3 py-1.5 font-medium text-white hover:bg-amber-600">
-                            {{ __('interface.nav_admin') }}
-                        </a>
-                    @endif
                     <a href="{{ route('notifications.index') }}"
-                       class="relative rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-                        {{ __('interface.notifications') }}
+                       class="lh-icon-btn relative"
+                       aria-label="{{ __('interface.notifications') }}"
+                       title="{{ __('interface.notifications') }}">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                            <path d="M10.3 21a2 2 0 0 0 3.4 0" />
+                        </svg>
                         @php($nonLues = auth()->user()->unreadNotifications()->count())
                         @if ($nonLues > 0)
-                            <span class="absolute -right-1 -top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-semibold text-white">
+                            <span class="lh-pulse absolute -right-0.5 -top-0.5 inline-flex min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-semibold text-white">
                                 {{ $nonLues }}
                             </span>
                         @endif
                     </a>
+
+                    <a href="{{ route('account.show') }}"
+                       class="flex items-center gap-2 rounded-lg px-1 py-1 transition hover:bg-slate-100">
+                        <span class="lh-avatar" aria-hidden="true">
+                            {{ mb_substr(auth()->user()->prenom ?? auth()->user()->nom ?? '?', 0, 1) }}
+                        </span>
+                        <span class="hidden text-left text-xs font-semibold leading-tight text-slate-800 md:block">
+                            {{ auth()->user()->prenom ?? auth()->user()->nom }}
+                            <span class="block text-[10px] font-normal lh-muted">
+                                {{ __('interface.nav_account') }}
+                            </span>
+                        </span>
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="lh-nav-link px-2 text-sm sm:px-3">
+                        {{ __('interface.nav_login') }}
+                    </a>
+                    <a href="{{ route('register') }}" class="lh-btn lh-btn-sm">
+                        {{ __('interface.nav_register') }}
+                    </a>
+                @endauth
+            </div>
+        </div>
+    </header>
+
+    <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <aside class="lg:sticky lg:top-20 lg:self-start lg:py-8">
+            <div class="flex items-center justify-between gap-2 pt-3 lg:pt-0">
+                <p class="hidden text-[11px] font-bold uppercase tracking-wider lh-faint lg:block">
+                    {{ __('interface.navigation') }}
+                </p>
+                <form method="post" action="{{ route('locale.update') }}"
+                      class="lh-seg sm:hidden" aria-label="{{ __('interface.language') }}">
+                    @csrf
+                    <button type="submit" name="locale" value="fr"
+                            @class(['lh-seg-btn', 'lh-seg-btn-active' => app()->getLocale() === 'fr'])
+                            aria-pressed="{{ app()->getLocale() === 'fr' ? 'true' : 'false' }}">FR</button>
+                    <button type="submit" name="locale" value="en"
+                            @class(['lh-seg-btn', 'lh-seg-btn-active' => app()->getLocale() === 'en'])
+                            aria-pressed="{{ app()->getLocale() === 'en' ? 'true' : 'false' }}">EN</button>
+                </form>
+            </div>
+
+            <nav class="mt-3 flex gap-2 overflow-x-auto pb-2 lg:mt-2 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0"
+                 aria-label="{{ __('interface.navigation') }}">
+                <a href="{{ url('/') }}"
+                   @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('home')])>
+                    <span class="lh-nav-icon" aria-hidden="true">🏠</span>
+                    {{ __('interface.feed') }}
+                </a>
+                <a href="{{ route('publications.index') }}"
+                   @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('publications.*')])>
+                    <span class="lh-nav-icon" aria-hidden="true">📰</span>
+                    {{ __('interface.nav_publications') }}
+                </a>
+                @if (Route::has('outils.index'))
+                    <a href="{{ route('outils.index') }}"
+                       @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('outils.*')])>
+                        <span class="lh-nav-icon" aria-hidden="true">🛠️</span>
+                        {{ __('interface.nav_tools') }}
+                    </a>
+                @endif
+                <a href="{{ route('demandes-aide.index') }}"
+                   @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('demandes-aide.*')])>
+                    <span class="lh-nav-icon" aria-hidden="true">🤝</span>
+                    {{ __('interface.nav_help') }}
+                </a>
+                <a href="{{ route('annonces.index') }}"
+                   @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('annonces.*')])>
+                    <span class="lh-nav-icon" aria-hidden="true">🛒</span>
+                    {{ __('interface.nav_market') }}
+                </a>
+                <a href="{{ route('evenements.index') }}"
+                   @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('evenements.*')])>
+                    <span class="lh-nav-icon" aria-hidden="true">📅</span>
+                    {{ __('interface.nav_events') }}
+                </a>
+                <a href="{{ route('rencontres.index') }}"
+                   @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('rencontres.*')])>
+                    <span class="lh-nav-icon" aria-hidden="true">🫂</span>
+                    {{ __('interface.nav_meetups') }}
+                </a>
+
+                @auth
+                    <a href="{{ route('prets.index') }}"
+                       @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('prets.*')])>
+                        <span class="lh-nav-icon" aria-hidden="true">🔁</span>
+                        {{ __('interface.my_loans') }}
+                    </a>
                     <a href="{{ route('conversations.index') }}"
-                       class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+                       @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('conversations.*')])>
+                        <span class="lh-nav-icon" aria-hidden="true">💬</span>
                         {{ __('interface.nav_messages') }}
                     </a>
+
+                    @if (auth()->user()?->role === \App\Models\User::ROLE_MANAGER)
+                        <div class="hidden lg:my-2 lg:block lg:border-t lg:border-slate-200"></div>
+                        <a href="{{ route('moderation.index') }}"
+                           @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('moderation.*')])>
+                            <span class="lh-nav-icon" aria-hidden="true">🛡️</span>
+                            {{ __('interface.nav_moderation') }}
+                        </a>
+                        <a href="{{ route('admin.index') }}"
+                           @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('admin.*')])>
+                            <span class="lh-nav-icon" aria-hidden="true">⚙️</span>
+                            {{ __('interface.nav_admin') }}
+                        </a>
+                    @endif
+
                     <a href="{{ route('account.show') }}"
-                       class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+                       @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('account.*')])>
+                        <span class="lh-nav-icon" aria-hidden="true">👤</span>
                         {{ __('interface.nav_account') }}
                     </a>
-                    <form method="post" action="{{ route('logout') }}">
+                    <form method="post" action="{{ route('logout') }}" class="lg:mt-2 lg:border-t lg:border-slate-200 lg:pt-2">
                         @csrf
-                        <button type="submit"
-                                class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+                        <button type="submit" class="lh-nav-link lg:w-full lg:justify-start">
+                            <span class="lh-nav-icon" aria-hidden="true">↩</span>
                             {{ __('interface.nav_logout') }}
                         </button>
                     </form>
                 @else
                     <a href="{{ route('login') }}"
-                       class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+                       @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('login')])>
+                        <span class="lh-nav-icon" aria-hidden="true">🔐</span>
                         {{ __('interface.nav_login') }}
                     </a>
                     <a href="{{ route('register') }}"
-                       class="rounded-md bg-indigo-600 px-3 py-1.5 font-medium text-white hover:bg-indigo-700">
+                       @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('register')])>
+                        <span class="lh-nav-icon" aria-hidden="true">✨</span>
                         {{ __('interface.nav_register') }}
                     </a>
                 @endauth
-
-                <form method="post" action="{{ route('locale.update') }}" class="flex items-center gap-1">
-                    @csrf
-                    <label for="locale" class="sr-only">{{ __('interface.language') }}</label>
-                    <select id="locale" name="locale"
-                            class="rounded-md border border-slate-300 px-2 py-1 text-xs shadow-sm focus:border-slate-500 focus:outline-none focus:ring-1 focus:ring-slate-500">
-                        <option value="fr" @selected(app()->getLocale() === 'fr')>FR</option>
-                        <option value="en" @selected(app()->getLocale() === 'en')>EN</option>
-                    </select>
-                    <button type="submit"
-                            class="rounded-md border border-slate-300 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100">
-                        {{ __('interface.apply') }}
-                    </button>
-                </form>
             </nav>
-        </div>
-    </header>
+        </aside>
 
-    <main class="mx-auto max-w-5xl px-4 py-8">
-        @if (session('status'))
-            <div class="mb-6 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                {{ session('status') }}
-            </div>
-        @endif
+        <main class="min-w-0 py-6 lg:py-8">
+            @if (session('status'))
+                <div class="lh-alert lh-alert-success mb-6">
+                    {{ session('status') }}
+                </div>
+            @endif
 
-        @if ($errors->any())
-            <div class="mb-6 rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-                <ul class="list-inside list-disc space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+            @if ($errors->any())
+                <div class="lh-alert lh-alert-danger mb-6">
+                    <ul class="list-inside list-disc space-y-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-        @yield('content')
-    </main>
+            @yield('content')
+        </main>
+    </div>
 
     @stack('scripts')
 </body>

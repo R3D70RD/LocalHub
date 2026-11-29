@@ -12,6 +12,8 @@ return [
     'nav_logout' => 'Sign out',
     'language' => 'Language',
     'apply' => 'Apply',
+    'tagline' => 'Neighbourhood platform',
+    'navigation' => 'Navigation',
 
     // Feed
     'publication' => 'Published posts',
