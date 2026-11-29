@@ -39,6 +39,7 @@ Route::resource('publications', PublicationController::class)
 
 Route::resource('publications', PublicationController::class)
     ->only(['create', 'store', 'edit', 'update', 'destroy'])
+    ->whereNumber('publication')
     ->middleware(['auth', 'throttle:mutations']);
 
 Route::post('/publications/{publication}/commentaires', [CommentaireController::class, 'store'])
