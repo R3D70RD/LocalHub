@@ -196,7 +196,7 @@ Objectif : polir le produit jusqu'à ce qu'il soit prêt à être mis en ligne, 
   - [x] Étape 2/8 — Visibilité et intégrité de la modération (`statut` respecté par tous les `show`, outils masqués bloqués, propriétaires ne pouvant plus réactiver un contenu masqué ni forcer un statut)
   - [x] Étape 3/8 — Blocages et auto-traitement (conversations gelées, prêts/offres/messages bloqués, auto-offres refusées, inscriptions/adhésions soumises à la visibilité)
   - [x] Étape 4/8 — Modération réservée aux admins (rôle `moderateur` retiré) et policies restantes (`Pret`, `Signalement`, `Conversation`, `Notification`, `AvisPret`, `Suivi`), visibilité ajoutée aux commentaires/réactions
-  - [ ] Étape 5/8 — En-têtes HTTP de base et durcissement Apache
+  - [x] Étape 5/8 — En-têtes HTTP de base (`SecurityHeaders`, HSTS en prod), proxies de confiance et durcissement Apache (`headers`, plus d'index de répertoire)
   - [ ] Étape 6/8 — CORS, cookies de session et limitation de débit
   - [ ] Étape 7/8 — Secrets et configuration de production
   - [ ] Étape 8/8 — Nettoyage des endpoints et suite de régression sécurité
