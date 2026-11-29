@@ -22,16 +22,16 @@
                         {{ $publication->titre }}
                     </a>
                     <form method="post" action="{{ route('publications.destroy', $publication) }}"
-                          onsubmit="return confirm('Supprimer cette publication ?');">
+                          onsubmit="return confirm(@js(__('interface.confirm_delete')));">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="lh-btn lh-btn-danger lh-btn-sm">
-                            Supprimer
+                            {{ __('interface.delete') }}
                         </button>
                     </form>
                 </article>
             @empty
-                <p class="text-sm lh-muted">Aucune publication.</p>
+                <p class="text-sm lh-muted">{{ __('interface.no_publications') }}</p>
             @endforelse
         </div>
     </section>
@@ -57,14 +57,14 @@
     </section>
 
     <section class="lh-card mt-6">
-        <h2 class="lh-section-title">Changer le mot de passe</h2>
+        <h2 class="lh-section-title">{{ __('auth.change_password') }}</h2>
 
         <form method="post" action="{{ route('account.password.update') }}" class="mt-4 max-w-xl space-y-4">
             @csrf
             @method('PUT')
 
             <div>
-                <label for="current_password" class="mb-1 block text-sm font-medium text-slate-700">Mot de passe actuel</label>
+                <label for="current_password" class="mb-1 block text-sm font-medium text-slate-700">{{ __('auth.current_password') }}</label>
                 <input type="password" name="current_password" id="current_password" required
                        class="lh-input">
                 @error('current_password')
@@ -73,7 +73,7 @@
             </div>
 
             <div>
-                <label for="password" class="mb-1 block text-sm font-medium text-slate-700">Nouveau mot de passe</label>
+                <label for="password" class="mb-1 block text-sm font-medium text-slate-700">{{ __('auth.new_password') }}</label>
                 <input type="password" name="password" id="password" required
                        class="lh-input">
                 @error('password')
@@ -82,28 +82,28 @@
             </div>
 
             <div>
-                <label for="password_confirmation" class="mb-1 block text-sm font-medium text-slate-700">Confirmer le nouveau mot de passe</label>
+                <label for="password_confirmation" class="mb-1 block text-sm font-medium text-slate-700">{{ __('auth.confirm_password') }}</label>
                 <input type="password" name="password_confirmation" id="password_confirmation" required
                        class="lh-input">
             </div>
 
             <button type="submit" class="lh-btn">
-                Mettre à jour le mot de passe
+                {{ __('auth.update_password') }}
             </button>
         </form>
     </section>
 
     <section class="lh-card mt-6 border-rose-200 bg-rose-50">
-        <h2 class="lh-section-title text-rose-800">Supprimer mon compte</h2>
-        <p class="mt-1 text-sm text-rose-700">Cette action est définitive et supprimera toutes vos données.</p>
+        <h2 class="lh-section-title text-rose-800">{{ __('auth.delete_account') }}</h2>
+        <p class="mt-1 text-sm text-rose-700">{{ __('auth.delete_account_hint') }}</p>
 
         <form method="post" action="{{ route('account.destroy') }}" class="mt-4 max-w-xl space-y-4"
-              onsubmit="return confirm('Supprimer définitivement votre compte ?');">
+              onsubmit="return confirm(@js(__('auth.confirm_delete_account')));">
             @csrf
             @method('DELETE')
 
             <div>
-                <label for="delete_password" class="mb-1 block text-sm font-medium text-rose-800">Mot de passe</label>
+                <label for="delete_password" class="mb-1 block text-sm font-medium text-rose-800">{{ __('auth.password') }}</label>
                 <input type="password" name="password" id="delete_password" required
                        class="lh-input border-rose-300">
                 @error('password')
@@ -112,7 +112,7 @@
             </div>
 
             <button type="submit" class="lh-btn lh-btn-danger">
-                Supprimer mon compte
+                {{ __('auth.delete_account') }}
             </button>
         </form>
     </section>
