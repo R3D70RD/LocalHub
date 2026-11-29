@@ -21,7 +21,7 @@ class NotificationController extends Controller
 
     public function lire(Notification $notification, Request $request): RedirectResponse
     {
-        $this->verifierProprietaire($notification, $request);
+        $this->authorize('view', $notification);
 
         $notification->marquerCommeLue();
 
@@ -33,14 +33,5 @@ class NotificationController extends Controller
         $request->user()->unreadNotifications()->update(['lu_at' => now()]);
 
         return back()->with('status', __('interface.notifications_read'));
-    }
-
-    private function verifierProprietaire(Notification $notification, Request $request): void
-    {
-        abort_unless(
-            $notification->notifiable_type === $request->user()->getMorphClass()
-            && (int) $notification->notifiable_id === (int) $request->user()->id_utilisateur,
-            403,
-        );
     }
 }

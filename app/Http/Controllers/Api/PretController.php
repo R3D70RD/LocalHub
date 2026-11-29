@@ -66,7 +66,7 @@ class PretController extends Controller
 
     public function show(Pret $pret): PretResource
     {
-        $this->prets->verifierParticipant($pret, request()->user());
+        $this->authorize('view', $pret);
 
         $pret->load(['outil', 'proprietaire', 'emprunteur', 'messages.expediteur']);
 
@@ -106,7 +106,7 @@ class PretController extends Controller
 
     public function messages(Pret $pret): AnonymousResourceCollection
     {
-        $this->prets->verifierParticipant($pret, request()->user());
+        $this->authorize('view', $pret);
 
         return MessageResource::collection(
             $pret->messages()->with('expediteur')->orderBy('id_message')->get()

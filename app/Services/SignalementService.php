@@ -2,17 +2,19 @@
 
 namespace App\Services;
 
+use App\Exceptions\ActionNonAutoriseeException;
 use App\Models\ModerationAction;
 use App\Models\Signalement;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class SignalementService
 {
     /**
-     * Statut appliqué à la cible lorsqu'un modérateur choisit « masquer ».
+     * Statut appliqué à la cible lorsqu'un administrateur choisit « masquer ».
      */
     private const STATUT_MASQUE = [
         'publication' => 'inactif',
@@ -36,8 +38,8 @@ class SignalementService
             'statut' => 'en_attente',
         ]);
 
-        foreach ($this->moderateurs() as $moderateur) {
-            $this->notifications->envoyer($moderateur, 'signalement.nouveau', [
+        foreach ($this->administrateurs() as $administrateur) {
+            $this->notifications->envoyer($administrateur, 'signalement.nouveau', [
                 'id_signalement' => $signalement->id_signalement,
                 'cible_type' => $type,
                 'motif' => $motif,
@@ -56,19 +58,29 @@ class SignalementService
             ->paginate($parPage);
     }
 
-    public function traiter(Signalement $signalement, User $moderateur, string $action, ?string $note): ModerationAction
+    public function traiter(Signalement $signalement, User $gestionnaire, string $action, ?string $note): ModerationAction
     {
-        return DB::transaction(function () use ($signalement, $moderateur, $action, $note) {
+        if ($gestionnaire->role !== User::ROLE_MANAGER) {
+            throw new ActionNonAutoriseeException('Seul un administrateur peut traiter un signalement.');
+        }
+
+        if ($signalement->statut !== 'en_attente') {
+            throw ValidationException::withMessages([
+                'signalement' => __('interface.report_already_handled'),
+            ]);
+        }
+
+        return DB::transaction(function () use ($signalement, $gestionnaire, $action, $note) {
             $enregistrement = ModerationAction::create([
                 'id_signalement' => $signalement->id_signalement,
-                'id_moderateur' => $moderateur->id_utilisateur,
+                'id_moderateur' => $gestionnaire->id_utilisateur,
                 'action' => $action,
                 'note' => $note,
             ]);
 
             $signalement->update([
                 'statut' => $action === 'rejeter' ? 'rejete' : 'traite',
-                'id_moderateur' => $moderateur->id_utilisateur,
+                'id_moderateur' => $gestionnaire->id_utilisateur,
             ]);
 
             if ($action === 'masquer') {
@@ -99,10 +111,10 @@ class SignalementService
     /**
      * @return Collection<int, User>
      */
-    private function moderateurs()
+    private function administrateurs()
     {
         return User::query()
-            ->whereIn('role', [User::ROLE_MANAGER, User::ROLE_MODERATEUR])
+            ->where('role', User::ROLE_MANAGER)
             ->get();
     }
 }

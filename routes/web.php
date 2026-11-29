@@ -29,7 +29,6 @@ use App\Http\Controllers\SignalementController;
 use App\Http\Controllers\SuiviController;
 use App\Http\Controllers\TraductionController;
 use App\Http\Middleware\EnsureManager;
-use App\Http\Middleware\EnsureModerateur;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
@@ -148,10 +147,10 @@ Route::post('/signalements', [SignalementController::class, 'store'])
     ->middleware('auth')->name('signalements.store');
 
 Route::get('/moderation', [ModerationController::class, 'index'])
-    ->middleware(['auth', EnsureModerateur::class])->name('moderation.index');
+    ->middleware(['auth', EnsureManager::class])->name('moderation.index');
 
 Route::post('/moderation/{signalement}/traiter', [ModerationController::class, 'traiter'])
-    ->middleware(['auth', EnsureModerateur::class])->name('moderation.traiter');
+    ->middleware(['auth', EnsureManager::class])->name('moderation.traiter');
 
 Route::post('/utilisateurs/{utilisateur}/bloquer', [BlocageController::class, 'store'])
     ->middleware('auth')->name('blocages.store');

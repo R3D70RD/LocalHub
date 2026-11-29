@@ -221,7 +221,7 @@ class LoanService
     public function verifierParticipant(Pret $pret, User $utilisateur): void
     {
         if (! in_array((int) $utilisateur->id_utilisateur, [(int) $pret->id_proprietaire, (int) $pret->id_emprunteur], true)
-            && ! in_array($utilisateur->role, [User::ROLE_MANAGER, User::ROLE_MODERATEUR], true)) {
+            && $utilisateur->role !== User::ROLE_MANAGER) {
             throw new ActionNonAutoriseeException('Vous ne participez pas à ce prêt.');
         }
     }
@@ -240,7 +240,7 @@ class LoanService
             return 'emprunteur';
         }
 
-        if (in_array($acteur->role, [User::ROLE_MANAGER, User::ROLE_MODERATEUR], true)) {
+        if ($acteur->role === User::ROLE_MANAGER) {
             return 'gestionnaire';
         }
 

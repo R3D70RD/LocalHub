@@ -195,7 +195,7 @@ Objectif : polir le produit jusqu'à ce qu'il soit prêt à être mis en ligne, 
   - [x] Étape 1/8 — Validation des entrées et stabilité (pagination bornée, plafond d'images combiné, `q` tronqué/jokers neutralisés, `Idempotency-Key` validée, identifiants d'API numériques)
   - [x] Étape 2/8 — Visibilité et intégrité de la modération (`statut` respecté par tous les `show`, outils masqués bloqués, propriétaires ne pouvant plus réactiver un contenu masqué ni forcer un statut)
   - [x] Étape 3/8 — Blocages et auto-traitement (conversations gelées, prêts/offres/messages bloqués, auto-offres refusées, inscriptions/adhésions soumises à la visibilité)
-  - [ ] Étape 4/8 — Modération réservée aux admins et policies restantes
+  - [x] Étape 4/8 — Modération réservée aux admins (rôle `moderateur` retiré) et policies restantes (`Pret`, `Signalement`, `Conversation`, `Notification`, `AvisPret`, `Suivi`), visibilité ajoutée aux commentaires/réactions
   - [ ] Étape 5/8 — En-têtes HTTP de base et durcissement Apache
   - [ ] Étape 6/8 — CORS, cookies de session et limitation de débit
   - [ ] Étape 7/8 — Secrets et configuration de production
@@ -212,7 +212,7 @@ Objectif : polir le produit jusqu'à ce qu'il soit prêt à être mis en ligne, 
 | Suivi | Statut | Notes |
 |---|---|---|
 | Tests | [~] | 67 tests / 280 assertions couvrent les chemins critiques (fil, prêts, aide, marché, événements, rencontres, confiance, messagerie) ; la matrice exhaustive des transitions et certains tests CRUD d'endpoints restent à faire |
-| Autorisation | [~] | `PublicationPolicy`, `OutilPolicy`, `DemandeAidePolicy`, `AnnoncePolicy`, `EvenementPolicy`, `RencontrePolicy` ; rôles des prêts appliqués dans `LoanService` ; modération réservée aux gestionnaires/modérateurs (`EnsureModerateur`) |
+| Autorisation | [~] | `PublicationPolicy`, `OutilPolicy`, `DemandeAidePolicy`, `AnnoncePolicy`, `EvenementPolicy`, `RencontrePolicy`, `PretPolicy`, `SignalementPolicy`, `ConversationPolicy`, `NotificationPolicy`, `AvisPretPolicy`, `SuiviPolicy` ; rôles des prêts appliqués dans `LoanService` ; modération réservée au rôle `manager` (rôle `moderateur` retiré) avec vérification interne du service |
 | Interface bilingue | [~] | L'interface est FR/EN : les nouvelles vues (fil, aide, marché, événements, rencontres, modération, messagerie) sont traduites ; les anciennes vues auth/compte/admin contiennent encore du français codé en dur. Le contenu reste dans la langue de l'auteur, avec traduction à la demande |
 | Contrat d'API | [x] | Versionné et documenté dans `docs/api-v1.md` (fil unifié, aide, marché, événements, rencontres, confiance, messagerie, suivi) |
 | Observabilité | [ ] | Logs structurés, surveillance des requêtes et santé des files non implémentés |

@@ -47,7 +47,7 @@
                 </a>
 
                 @auth
-                    @if (in_array(auth()->user()?->role, [\App\Models\User::ROLE_MANAGER, \App\Models\User::ROLE_MODERATEUR], true))
+                    @if (auth()->user()?->role === \App\Models\User::ROLE_MANAGER)
                         <a href="{{ route('moderation.index') }}"
                            class="rounded-md bg-amber-500 px-3 py-1.5 font-medium text-white hover:bg-amber-600">
                             {{ __('interface.nav_moderation') }}

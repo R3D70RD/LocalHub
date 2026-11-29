@@ -24,7 +24,7 @@ use App\Http\Controllers\Api\RencontreController;
 use App\Http\Controllers\Api\RencontreMembreController;
 use App\Http\Controllers\Api\SignalementController;
 use App\Http\Controllers\Api\SuiviController;
-use App\Http\Middleware\EnsureModerateur;
+use App\Http\Middleware\EnsureManager;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => response()->json([
@@ -104,8 +104,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Confiance / sécurité
     Route::post('/signalements', [SignalementController::class, 'store']);
-    Route::get('/moderation', [ModerationController::class, 'index'])->middleware(EnsureModerateur::class);
-    Route::post('/moderation/{signalement}/traiter', [ModerationController::class, 'traiter'])->middleware(EnsureModerateur::class)->whereNumber('signalement');
+    Route::get('/moderation', [ModerationController::class, 'index'])->middleware(EnsureManager::class);
+    Route::post('/moderation/{signalement}/traiter', [ModerationController::class, 'traiter'])->middleware(EnsureManager::class)->whereNumber('signalement');
     Route::post('/utilisateurs/{utilisateur}/bloquer', [BlocageController::class, 'store'])->whereNumber('utilisateur');
     Route::delete('/utilisateurs/{utilisateur}/bloquer', [BlocageController::class, 'destroy'])->whereNumber('utilisateur');
     Route::post('/prets/{pret}/avis', [AvisPretController::class, 'store'])->whereNumber('pret');

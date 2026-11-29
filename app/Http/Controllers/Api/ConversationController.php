@@ -21,7 +21,7 @@ class ConversationController extends Controller
 
     public function show(Request $request, Conversation $conversation, ConversationService $service): ConversationResource
     {
-        abort_unless($conversation->membreDe($request->user()->id_utilisateur) !== null, 403);
+        $this->authorize('view', $conversation);
 
         $service->marquerLu($conversation, $request->user());
         $conversation->load(['membres.utilisateur', 'messages.expediteur']);
@@ -46,7 +46,7 @@ class ConversationController extends Controller
 
     public function store(Request $request, Conversation $conversation, ConversationService $service): JsonResponse
     {
-        abort_unless($conversation->membreDe($request->user()->id_utilisateur) !== null, 403);
+        $this->authorize('send', $conversation);
 
         $donnees = $request->validate([
             'contenu' => ['required', 'string', 'max:2000'],

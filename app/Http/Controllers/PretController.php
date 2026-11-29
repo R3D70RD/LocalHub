@@ -50,7 +50,7 @@ class PretController extends Controller
 
     public function show(Pret $pret): View
     {
-        $this->prets->verifierParticipant($pret, request()->user());
+        $this->authorize('view', $pret);
 
         $pret->load([
             'outil.medias',

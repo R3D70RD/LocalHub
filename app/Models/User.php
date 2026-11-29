@@ -27,8 +27,6 @@ class User extends Authenticatable
 
     public const ROLE_MANAGER = 'manager';
 
-    public const ROLE_MODERATEUR = 'moderateur';
-
     protected $fillable = [
         'nom',
         'prenom',

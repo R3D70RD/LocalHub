@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Api\Concerns\RepondAuxErreursPret;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AvisPretResource;
+use App\Models\AvisPret;
 use App\Models\Pret;
 use App\Services\AvisPretService;
 use Illuminate\Http\JsonResponse;
@@ -21,6 +22,8 @@ class AvisPretController extends Controller
             'note' => ['required', 'integer', 'min:1', 'max:5'],
             'commentaire' => ['nullable', 'string', 'max:2000'],
         ]);
+
+        $this->authorize('create', [AvisPret::class, $pret]);
 
         try {
             $avisPret = $avis->noter($pret, $request->user(), (int) $donnees['note'], $donnees['commentaire'] ?? null);

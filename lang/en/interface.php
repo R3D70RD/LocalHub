@@ -253,6 +253,7 @@ return [
     'send_report' => 'Send report',
     'report_sent' => 'Report sent to moderation.',
     'report_handled' => 'Report handled.',
+    'report_already_handled' => 'This report has already been handled.',
     'moderation_action_rejeter' => 'Reject',
     'moderation_action_masquer' => 'Hide',
     'moderation_action_avertir' => 'Warn',

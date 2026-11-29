@@ -253,6 +253,7 @@ return [
     'send_report' => 'Envoyer le signalement',
     'report_sent' => 'Signalement envoyé à la modération.',
     'report_handled' => 'Signalement traité.',
+    'report_already_handled' => 'Ce signalement a déjà été traité.',
     'moderation_action_rejeter' => 'Rejeter',
     'moderation_action_masquer' => 'Masquer',
     'moderation_action_avertir' => 'Avertir',
