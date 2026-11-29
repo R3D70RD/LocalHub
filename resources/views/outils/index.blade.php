@@ -61,7 +61,10 @@
                     </span>
                 </div>
                 <p class="mt-1 text-sm lh-muted">
-                    {{ __('interface.tool_owner', ['name' => trim(($outil->proprietaire?->prenom ?? '').' '.($outil->proprietaire?->nom ?? ''))]) }}
+                    {{ __('interface.tool_owner', ['name' => '']) }}
+                    @if ($outil->proprietaire)
+                        <a href="{{ route('utilisateurs.show', $outil->proprietaire) }}" class="font-medium text-slate-700 hover:underline">{{ $outil->proprietaire->nomComplet() }}</a>
+                    @endif
                 </p>
                 <p class="mt-2 text-sm text-slate-700">{{ \Illuminate\Support\Str::limit($outil->description, 140) }}</p>
                 <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
