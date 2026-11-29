@@ -99,6 +99,18 @@ class EvenementService extends ContenuService
 
     public function inscrire(Evenement $evenement, User $utilisateur): InscriptionEvenement
     {
+        if (! $this->feed->peutVoirEntite($utilisateur, $evenement)) {
+            throw ValidationException::withMessages([
+                'evenement' => __('interface.event_unavailable'),
+            ]);
+        }
+
+        if ($evenement->utilisateur !== null && $this->blocages->estBloqueEntre($utilisateur, $evenement->utilisateur)) {
+            throw ValidationException::withMessages([
+                'evenement' => __('interface.blocked_interaction'),
+            ]);
+        }
+
         $inscription = DB::transaction(function () use ($evenement, $utilisateur) {
             $existante = $evenement->inscriptions()
                 ->where('id_utilisateur', $utilisateur->id_utilisateur)

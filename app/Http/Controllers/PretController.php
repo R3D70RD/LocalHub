@@ -38,6 +38,8 @@ class PretController extends Controller
                 $outil,
                 $request->validated(),
             );
+        } catch (ActionNonAutoriseeException $exception) {
+            return back()->withErrors(['pret' => $exception->getMessage()])->withInput();
         } catch (ConflitPretException|TransitionInvalideException $exception) {
             return back()->withErrors(['pret' => $exception->getMessage()])->withInput();
         }

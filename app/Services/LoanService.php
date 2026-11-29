@@ -18,6 +18,7 @@ class LoanService
 {
     public function __construct(
         private readonly NotificationService $notifications,
+        private readonly BlocageService $blocages,
     ) {}
 
     /**
@@ -30,6 +31,10 @@ class LoanService
     {
         if ((int) $outil->id_proprietaire === (int) $emprunteur->id_utilisateur) {
             throw new TransitionInvalideException('Vous ne pouvez pas emprunter votre propre outil.');
+        }
+
+        if ($outil->proprietaire !== null && $this->blocages->estBloqueEntre($emprunteur, $outil->proprietaire)) {
+            throw new ActionNonAutoriseeException('Vous ne pouvez pas emprunter le matériel de cet utilisateur.');
         }
 
         if ($outil->statut !== 'actif' || ! $outil->disponible) {

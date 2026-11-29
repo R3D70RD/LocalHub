@@ -288,6 +288,13 @@ return [
     'conversation_with' => 'Conversation with :name',
     'conversation_self' => 'You cannot message yourself.',
 
+    // Interactions
+    'blocked_interaction' => 'You cannot interact with this user.',
+    'conversation_blocked' => 'You cannot exchange messages with this user.',
+    'offer_own_item' => 'You cannot make an offer on your own post.',
+    'event_unavailable' => 'This event is no longer available.',
+    'meetup_unavailable' => 'This meetup is no longer available.',
+
     // API
     'idempotency_key_invalid' => 'The idempotency key is invalid (255 alphanumeric characters maximum).',
 ];

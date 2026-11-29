@@ -37,6 +37,16 @@ class BlocageService
     }
 
     /**
+     * Vrai si l'un des deux utilisateurs a bloqué l'autre. Les interactions
+     * (messages, offres, prêts, inscriptions) sont alors interdites dans les
+     * deux sens.
+     */
+    public function estBloqueEntre(User $a, User $b): bool
+    {
+        return $this->estBloque($a, $b) || $this->estBloque($b, $a);
+    }
+
+    /**
      * @return array<int, int>
      */
     public function identifiantsBloques(?User $utilisateur): array

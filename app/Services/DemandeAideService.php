@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class DemandeAideService extends ContenuService
 {
@@ -80,6 +81,20 @@ class DemandeAideService extends ContenuService
      */
     public function proposerOffre(DemandeAide $demande, User $auteur, array $donnees): OffreAide
     {
+        if ((int) $demande->id_utilisateur === (int) $auteur->id_utilisateur) {
+            throw ValidationException::withMessages([
+                'description' => __('interface.offer_own_item'),
+            ]);
+        }
+
+        $destinataire = $demande->utilisateur;
+
+        if ($destinataire !== null && $this->blocages->estBloqueEntre($auteur, $destinataire)) {
+            throw ValidationException::withMessages([
+                'description' => __('interface.blocked_interaction'),
+            ]);
+        }
+
         $offre = OffreAide::create([
             'id_demande_aide' => $demande->id_demande_aide,
             'id_utilisateur' => $auteur->id_utilisateur,
@@ -91,8 +106,6 @@ class DemandeAideService extends ContenuService
             'portee' => $demande->portee,
             'statut' => 'proposee',
         ]);
-
-        $destinataire = $demande->utilisateur;
 
         if ($destinataire !== null && (int) $destinataire->id_utilisateur !== (int) $auteur->id_utilisateur) {
             $this->notifications->envoyer($destinataire, 'aide.offre', [

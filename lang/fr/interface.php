@@ -288,6 +288,13 @@ return [
     'conversation_with' => 'Conversation avec :name',
     'conversation_self' => 'Vous ne pouvez pas vous envoyer un message à vous-même.',
 
+    // Interactions
+    'blocked_interaction' => 'Vous ne pouvez pas interagir avec cet utilisateur.',
+    'conversation_blocked' => 'Vous ne pouvez pas échanger avec cet utilisateur.',
+    'offer_own_item' => 'Vous ne pouvez pas offrir sur votre propre publication.',
+    'event_unavailable' => 'Cet événement n’est plus disponible.',
+    'meetup_unavailable' => 'Cette rencontre n’est plus disponible.',
+
     // API
     'idempotency_key_invalid' => 'La clé d’idempotence est invalide (255 caractères alphanumériques au maximum).',
 ];

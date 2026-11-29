@@ -93,6 +93,18 @@ class RencontreService extends ContenuService
 
     public function rejoindre(Rencontre $rencontre, User $utilisateur): RencontreMembre
     {
+        if (! $this->feed->peutVoirEntite($utilisateur, $rencontre)) {
+            throw ValidationException::withMessages([
+                'rencontre' => __('interface.meetup_unavailable'),
+            ]);
+        }
+
+        if ($rencontre->utilisateur !== null && $this->blocages->estBloqueEntre($utilisateur, $rencontre->utilisateur)) {
+            throw ValidationException::withMessages([
+                'rencontre' => __('interface.blocked_interaction'),
+            ]);
+        }
+
         $membre = DB::transaction(function () use ($rencontre, $utilisateur) {
             $existante = $rencontre->membres()
                 ->where('id_utilisateur', $utilisateur->id_utilisateur)

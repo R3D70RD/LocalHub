@@ -8,6 +8,7 @@ use App\Models\OffreAnnonce;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
+use Illuminate\Validation\ValidationException;
 
 class AnnonceService extends ContenuService
 {
@@ -93,6 +94,20 @@ class AnnonceService extends ContenuService
      */
     public function proposerOffre(Annonce $annonce, User $auteur, array $donnees): OffreAnnonce
     {
+        if ((int) $annonce->id_utilisateur === (int) $auteur->id_utilisateur) {
+            throw ValidationException::withMessages([
+                'message' => __('interface.offer_own_item'),
+            ]);
+        }
+
+        $destinataire = $annonce->utilisateur;
+
+        if ($destinataire !== null && $this->blocages->estBloqueEntre($auteur, $destinataire)) {
+            throw ValidationException::withMessages([
+                'message' => __('interface.blocked_interaction'),
+            ]);
+        }
+
         $offre = OffreAnnonce::create([
             'id_annonce' => $annonce->id_annonce,
             'id_utilisateur' => $auteur->id_utilisateur,
@@ -100,8 +115,6 @@ class AnnonceService extends ContenuService
             'message' => $donnees['message'] ?? null,
             'statut' => 'proposee',
         ]);
-
-        $destinataire = $annonce->utilisateur;
 
         if ($destinataire !== null && (int) $destinataire->id_utilisateur !== (int) $auteur->id_utilisateur) {
             $this->notifications->envoyer($destinataire, 'annonce.offre', [
@@ -116,6 +129,12 @@ class AnnonceService extends ContenuService
 
     public function envoyerMessage(Annonce $annonce, User $expediteur, string $contenu): Message
     {
+        if ($annonce->utilisateur !== null && $this->blocages->estBloqueEntre($expediteur, $annonce->utilisateur)) {
+            throw ValidationException::withMessages([
+                'contenu' => __('interface.blocked_interaction'),
+            ]);
+        }
+
         $message = $annonce->messages()->create([
             'id_expediteur' => $expediteur->id_utilisateur,
             'contenu' => $contenu,
