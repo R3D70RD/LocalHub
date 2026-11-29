@@ -137,6 +137,7 @@ class RencontreService extends ContenuService
                 $this->notifications->envoyer($organisateur, 'rencontre.membre', [
                     'id_rencontre' => $rencontre->id_rencontre,
                     'titre' => $rencontre->titre,
+                    'lien' => route('rencontres.show', $rencontre),
                 ]);
             }
         }

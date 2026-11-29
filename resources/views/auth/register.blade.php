@@ -112,6 +112,11 @@
 @endsection
 
 @push('scripts')
+    @if (config('services.recaptcha.site_key'))
+        {{-- Sans ce script, le widget .g-recaptcha reste invisible. --}}
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @endif
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const ville = document.getElementById('id_ville');

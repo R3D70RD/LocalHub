@@ -35,13 +35,11 @@
             <a href="{{ route('conversations.show', $conversation) }}"
                class="lh-card lh-card-hover lh-fade-up block">
                 <div class="flex items-start gap-3">
-                    <span class="lh-avatar" aria-hidden="true">
-                        {{ mb_substr($autre?->utilisateur?->prenom ?? $autre?->utilisateur?->nom ?? '?', 0, 1) }}
-                    </span>
+                    @include('partials.avatar', ['utilisateur' => $autre?->utilisateur])
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center justify-between gap-3">
                             <p class="font-semibold text-slate-900">
-                                {{ trim(($autre?->utilisateur?->prenom ?? '').' '.($autre?->utilisateur?->nom ?? '')) }}
+                                {{ $autre?->utilisateur?->nomComplet() }}
                             </p>
                             @if ($nombreNonLus > 0)
                                 <span class="lh-chip lh-chip-danger font-semibold">

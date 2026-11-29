@@ -8,7 +8,10 @@
             <div>
                 <h1 class="lh-page-title">{{ $evenement->titre }}</h1>
                 <p class="mt-1 text-sm lh-muted">
-                    {{ __('interface.by_author', ['name' => trim(($evenement->utilisateur?->prenom ?? '').' '.($evenement->utilisateur?->nom ?? ''))]) }}
+                    {{ __('interface.by_author', ['name' => '']) }}
+                    @if ($evenement->utilisateur)
+                        <a href="{{ route('utilisateurs.show', $evenement->utilisateur) }}" class="font-medium text-slate-700 hover:underline">{{ $evenement->utilisateur->nomComplet() }}</a>
+                    @endif
                     · {{ $evenement->created_at?->diffForHumans() }}
                 </p>
                 <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">

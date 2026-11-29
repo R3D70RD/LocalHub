@@ -41,9 +41,7 @@
             @forelse ($fil as $item)
                 <article class="lh-card lh-card-hover lh-fade-up">
                     <div class="flex items-start gap-3">
-                        <span class="lh-avatar" aria-hidden="true">
-                            {{ mb_substr($item->auteur?->prenom ?? $item->auteur?->nom ?? '?', 0, 1) }}
-                        </span>
+                        @include('partials.avatar', ['utilisateur' => $item->auteur])
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-start justify-between gap-2">
                                 <div class="min-w-0">
@@ -53,7 +51,10 @@
                                         </a>
                                     </h2>
                                     <p class="mt-1 text-sm lh-muted">
-                                        {{ __('interface.by_author', ['name' => trim(($item->auteur?->prenom ?? '').' '.($item->auteur?->nom ?? ''))]) }}
+                                        {{ __('interface.by_author', ['name' => '']) }}
+                                        @if ($item->auteur)
+                                            <a href="{{ route('utilisateurs.show', $item->auteur) }}" class="font-medium text-slate-700 hover:underline">{{ $item->auteur->nomComplet() }}</a>
+                                        @endif
                                         · {{ \Illuminate\Support\Carbon::parse($item->date_publication)->diffForHumans() }}
                                     </p>
                                 </div>

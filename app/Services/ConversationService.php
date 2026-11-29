@@ -91,6 +91,7 @@ class ConversationService
                 $this->notifications->envoyer($autre->utilisateur, 'message.nouveau', [
                     'id_conversation' => $conversation->id_conversation,
                     'apercu' => mb_substr($contenu, 0, 120),
+                    'lien' => route('conversations.show', $conversation),
                 ]);
             }
         }

@@ -8,7 +8,10 @@
             <div>
                 <h1 class="lh-page-title">{{ $outil->titre }}</h1>
                 <p class="mt-1 text-sm lh-muted">
-                    {{ __('interface.tool_owner', ['name' => trim(($outil->proprietaire?->prenom ?? '').' '.($outil->proprietaire?->nom ?? ''))]) }}
+                    {{ __('interface.tool_owner', ['name' => '']) }}
+                    @if ($outil->proprietaire)
+                        <a href="{{ route('utilisateurs.show', $outil->proprietaire) }}" class="font-medium text-slate-700 hover:underline">{{ $outil->proprietaire->nomComplet() }}</a>
+                    @endif
                 </p>
                 <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
                     <span class="lh-chip {{ $outil->disponible ? 'lh-chip-success' : 'lh-chip-danger' }}">

@@ -8,7 +8,10 @@
             <div>
                 <h1 class="lh-page-title">{{ $demande->titre }}</h1>
                 <p class="mt-1 text-sm lh-muted">
-                    {{ __('interface.by_author', ['name' => trim(($demande->utilisateur?->prenom ?? '').' '.($demande->utilisateur?->nom ?? ''))]) }}
+                    {{ __('interface.by_author', ['name' => '']) }}
+                    @if ($demande->utilisateur)
+                        <a href="{{ route('utilisateurs.show', $demande->utilisateur) }}" class="font-medium text-slate-700 hover:underline">{{ $demande->utilisateur->nomComplet() }}</a>
+                    @endif
                     · {{ $demande->created_at?->diffForHumans() }}
                 </p>
                 <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
@@ -50,12 +53,12 @@
         <div class="mt-4 space-y-3">
             @forelse ($demande->offres as $offre)
                 <div class="lh-subtle flex gap-3 p-3">
-                    <span class="lh-avatar" aria-hidden="true">
-                        {{ mb_substr($offre->utilisateur?->prenom ?? $offre->utilisateur?->nom ?? '?', 0, 1) }}
-                    </span>
+                    @include('partials.avatar', ['utilisateur' => $offre->utilisateur])
                     <div class="min-w-0 flex-1">
                         <p class="text-sm font-medium text-slate-800">
-                            {{ trim(($offre->utilisateur?->prenom ?? '').' '.($offre->utilisateur?->nom ?? '')) }}
+                            @if ($offre->utilisateur)
+                                <a href="{{ route('utilisateurs.show', $offre->utilisateur) }}" class="hover:underline">{{ $offre->utilisateur->nomComplet() }}</a>
+                            @endif
                             <span class="ml-2 text-xs font-normal lh-faint">{{ $offre->created_at?->diffForHumans() }}</span>
                         </p>
                         <p class="mt-1 whitespace-pre-line text-sm text-slate-700">{{ $offre->description }}</p>

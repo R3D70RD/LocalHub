@@ -50,9 +50,7 @@
         @forelse ($entites as $entite)
             <article class="lh-card lh-card-hover lh-fade-up">
                 <div class="flex items-start gap-3">
-                    <span class="lh-avatar" aria-hidden="true">
-                        {{ mb_substr($entite->utilisateur?->prenom ?? $entite->utilisateur?->nom ?? '?', 0, 1) }}
-                    </span>
+                    @include('partials.avatar', ['utilisateur' => $entite->utilisateur])
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-start justify-between gap-2">
                             <div class="min-w-0">
@@ -62,7 +60,10 @@
                                     </a>
                                 </h2>
                                 <p class="mt-1 text-sm lh-muted">
-                                    {{ __('interface.by_author', ['name' => trim(($entite->utilisateur?->prenom ?? '').' '.($entite->utilisateur?->nom ?? ''))]) }}
+                                    {{ __('interface.by_author', ['name' => '']) }}
+                                    @if ($entite->utilisateur)
+                                        <a href="{{ route('utilisateurs.show', $entite->utilisateur) }}" class="font-medium text-slate-700 hover:underline">{{ $entite->utilisateur->nomComplet() }}</a>
+                                    @endif
                                     · {{ $entite->created_at?->diffForHumans() }}
                                 </p>
                             </div>

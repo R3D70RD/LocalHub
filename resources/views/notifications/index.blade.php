@@ -17,13 +17,17 @@
         @forelse ($notifications as $notification)
             <article class="lh-card lh-card-hover lh-fade-up {{ $notification->estLue() ? '' : 'lh-card-accent' }}">
                 <div class="flex items-start justify-between gap-3">
-                    <div class="flex items-start gap-3 text-sm text-slate-700">
+                    <a href="{{ route('notifications.open', $notification) }}"
+                       class="flex flex-1 items-start gap-3 rounded-lg text-sm text-slate-700 transition hover:opacity-80">
                         <span class="mt-1 h-2 w-2 shrink-0 rounded-full {{ $notification->estLue() ? 'bg-slate-300' : 'lh-pulse bg-rose-600' }}" aria-hidden="true"></span>
                         <div>
                             <p class="font-medium text-slate-900">{{ $notification->type }}</p>
                             <p class="mt-1">
                                 @if ($notification->data['titre_outil'] ?? null)
                                     {{ $notification->data['titre_outil'] }}
+                                @endif
+                                @if ($notification->data['titre'] ?? null)
+                                    {{ $notification->data['titre'] }}
                                 @endif
                                 @if ($notification->data['statut'] ?? null)
                                     · {{ __('interface.statut_'.$notification->data['statut']) }}
@@ -34,7 +38,7 @@
                             </p>
                             <p class="mt-1 text-xs lh-faint">{{ $notification->created_at?->diffForHumans() }}</p>
                         </div>
-                    </div>
+                    </a>
                     @if (! $notification->estLue())
                         <form method="post" action="{{ route('notifications.read', $notification) }}">
                             @csrf

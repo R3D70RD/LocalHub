@@ -7,12 +7,10 @@
 
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-            <span class="lh-avatar" aria-hidden="true">
-                {{ mb_substr($autre?->utilisateur?->prenom ?? $autre?->utilisateur?->nom ?? '?', 0, 1) }}
-            </span>
+            @include('partials.avatar', ['utilisateur' => $autre?->utilisateur])
             <div>
                 <h1 class="lh-page-title text-xl">
-                    {{ __('interface.conversation_with', ['name' => trim(($autre?->utilisateur?->prenom ?? '').' '.($autre?->utilisateur?->nom ?? ''))]) }}
+                    {{ __('interface.conversation_with', ['name' => $autre?->utilisateur?->nomComplet() ?? '']) }}
                 </h1>
                 <p class="mt-1 text-xs lh-muted">{{ __('interface.nav_messages') }}</p>
             </div>
@@ -25,12 +23,26 @@
             @forelse ($conversation->messages as $message)
                 @php($estMoi = (int) $message->id_expediteur === (int) auth()->id())
                 <div class="flex {{ $estMoi ? 'justify-end' : 'justify-start' }}">
-                    <div class="max-w-[85%] rounded-2xl px-4 py-3 text-sm {{ $estMoi ? 'bg-[color:var(--lh-accent-soft)] text-[color:var(--lh-accent-text)]' : 'lh-subtle text-slate-700' }}">
-                        <p class="text-xs font-semibold {{ $estMoi ? '' : 'text-slate-800' }}">
-                            {{ trim(($message->expediteur?->prenom ?? '').' '.($message->expediteur?->nom ?? '')) }}
-                            <span class="ml-2 text-[10px] font-normal lh-faint">{{ $message->created_at?->diffForHumans() }}</span>
+                    <div class="group max-w-[85%] rounded-2xl px-4 py-3 text-sm {{ $message->trashed() ? 'lh-subtle italic text-slate-400' : ($estMoi ? 'bg-[color:var(--lh-accent-soft)] text-[color:var(--lh-accent-text)]' : 'lh-subtle text-slate-700') }}">
+                        <p class="flex flex-wrap items-center gap-x-2 text-xs font-semibold {{ $estMoi && ! $message->trashed() ? '' : 'text-slate-800' }}">
+                            <span>{{ trim(($message->expediteur?->prenom ?? '').' '.($message->expediteur?->nom ?? '')) }}</span>
+                            <span class="text-[10px] font-normal lh-faint">{{ $message->created_at?->diffForHumans() }}</span>
+                            @if ($estMoi && ! $message->trashed())
+                                <form method="post"
+                                      action="{{ route('conversations.messages.destroy', [$conversation, $message->id_message]) }}"
+                                      class="ml-auto opacity-0 transition group-hover:opacity-100 focus-within:opacity-100"
+                                      onsubmit="return confirm(@js(__('interface.confirm_delete_message')));">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-[10px] font-medium text-rose-600 hover:underline">
+                                        {{ __('interface.delete') }}
+                                    </button>
+                                </form>
+                            @endif
                         </p>
-                        <p class="mt-1 whitespace-pre-line">{{ $message->contenu }}</p>
+                        <p class="mt-1 whitespace-pre-line">
+                            {{ $message->trashed() ? __('interface.message_deleted') : $message->contenu }}
+                        </p>
                     </div>
                 </div>
             @empty

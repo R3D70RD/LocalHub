@@ -121,6 +121,7 @@ class AnnonceService extends ContenuService
                 'id_annonce' => $annonce->id_annonce,
                 'titre' => $annonce->titre,
                 'apercu' => mb_substr((string) ($donnees['message'] ?? ''), 0, 120),
+                'lien' => route('annonces.show', $annonce),
             ]);
         }
 
@@ -147,6 +148,7 @@ class AnnonceService extends ContenuService
                 'id_annonce' => $annonce->id_annonce,
                 'titre' => $annonce->titre,
                 'apercu' => mb_substr($contenu, 0, 120),
+                'lien' => route('annonces.show', $annonce),
             ]);
         }
 

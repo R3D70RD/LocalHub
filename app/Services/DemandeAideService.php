@@ -112,6 +112,7 @@ class DemandeAideService extends ContenuService
                 'id_demande_aide' => $demande->id_demande_aide,
                 'titre' => $demande->titre,
                 'apercu' => mb_substr($donnees['description'], 0, 120),
+                'lien' => route('demandes-aide.show', $demande),
             ]);
         }
 

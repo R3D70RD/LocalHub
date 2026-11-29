@@ -8,9 +8,13 @@
             <h1 class="lh-page-title">{{ $pret->outil?->titre }}</h1>
             <p class="mt-1 text-sm lh-muted">
                 {{ __('interface.loan_borrower') }} :
-                {{ trim(($pret->emprunteur?->prenom ?? '').' '.($pret->emprunteur?->nom ?? '')) }}
+                @if ($pret->emprunteur)
+                    <a href="{{ route('utilisateurs.show', $pret->emprunteur) }}" class="font-medium text-slate-700 hover:underline">{{ $pret->emprunteur->nomComplet() }}</a>
+                @endif
                 · {{ __('interface.loan_owner') }} :
-                {{ trim(($pret->proprietaire?->prenom ?? '').' '.($pret->proprietaire?->nom ?? '')) }}
+                @if ($pret->proprietaire)
+                    <a href="{{ route('utilisateurs.show', $pret->proprietaire) }}" class="font-medium text-slate-700 hover:underline">{{ $pret->proprietaire->nomComplet() }}</a>
+                @endif
             </p>
         </div>
         <span class="lh-chip lh-chip-accent shrink-0">{{ __('interface.statut_'.$pret->statut->value) }}</span>
@@ -98,7 +102,9 @@
                 <div class="flex {{ $estMoi ? 'justify-end' : 'justify-start' }}">
                     <div class="max-w-[85%] rounded-2xl px-4 py-3 text-sm {{ $estMoi ? 'bg-[color:var(--lh-accent-soft)] text-[color:var(--lh-accent-text)]' : 'lh-subtle text-slate-700' }}">
                         <p class="text-xs font-semibold {{ $estMoi ? '' : 'text-slate-800' }}">
-                            {{ trim(($message->expediteur?->prenom ?? '').' '.($message->expediteur?->nom ?? '')) }}
+                            @if ($message->expediteur)
+                                <a href="{{ route('utilisateurs.show', $message->expediteur) }}" class="hover:underline">{{ $message->expediteur->nomComplet() }}</a>
+                            @endif
                             <span class="ml-2 text-[10px] font-normal lh-faint">{{ $message->created_at?->diffForHumans() }}</span>
                         </p>
                         <p class="mt-1 whitespace-pre-line">{{ $message->contenu }}</p>

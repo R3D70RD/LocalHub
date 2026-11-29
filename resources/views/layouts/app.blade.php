@@ -91,18 +91,46 @@
                         @endif
                     </a>
 
-                    <a href="{{ route('account.show') }}"
-                       class="flex items-center gap-2 rounded-lg px-1 py-1 transition hover:bg-slate-100">
-                        <span class="lh-avatar" aria-hidden="true">
-                            {{ mb_substr(auth()->user()->prenom ?? auth()->user()->nom ?? '?', 0, 1) }}
-                        </span>
-                        <span class="hidden text-left text-xs font-semibold leading-tight text-slate-800 md:block">
-                            {{ auth()->user()->prenom ?? auth()->user()->nom }}
-                            <span class="block text-[10px] font-normal lh-muted">
-                                {{ __('interface.nav_account') }}
+                    {{-- Bouton de compte : carte au survol (profil, déconnexion) --}}
+                    <div class="lh-account-menu" data-account-menu>
+                        <button type="button"
+                                class="lh-account-trigger"
+                                aria-haspopup="true"
+                                aria-expanded="false"
+                                data-account-toggle>
+                            @include('partials.avatar', ['utilisateur' => auth()->user()])
+                            <span class="hidden text-left text-xs font-semibold leading-tight text-slate-800 md:block">
+                                {{ auth()->user()->prenom ?? auth()->user()->nom }}
+                                <span class="block text-[10px] font-normal lh-muted">
+                                    {{ __('interface.nav_account') }}
+                                </span>
                             </span>
-                        </span>
-                    </a>
+                        </button>
+
+                        <div class="lh-account-dropdown" data-account-dropdown>
+                            <div class="lh-account-head">
+                                @include('partials.avatar', ['utilisateur' => auth()->user(), 'classe' => 'h-10 w-10 text-sm'])
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-semibold text-slate-900">{{ auth()->user()->nomComplet() }}</p>
+                                    <p class="truncate text-xs lh-muted">{{ auth()->user()->courriel }}</p>
+                                </div>
+                            </div>
+
+                            <a href="{{ route('utilisateurs.show', auth()->user()) }}" class="lh-account-item">
+                                <span aria-hidden="true">👤</span> {{ __('interface.view_my_profile') }}
+                            </a>
+                            <a href="{{ route('account.show') }}" class="lh-account-item">
+                                <span aria-hidden="true">⚙️</span> {{ __('interface.nav_account') }}
+                            </a>
+
+                            <form method="post" action="{{ route('logout') }}" class="lh-account-item-form">
+                                @csrf
+                                <button type="submit" class="lh-account-item lh-account-item-danger">
+                                    <span aria-hidden="true">↩</span> {{ __('interface.nav_logout') }}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 @else
                     <a href="{{ route('login') }}" class="lh-nav-link hidden px-2 text-sm sm:inline-flex sm:px-3">
                         {{ __('interface.nav_login') }}
@@ -136,12 +164,7 @@
             <nav class="mt-3 flex gap-2 overflow-x-auto pb-2 lg:mt-2 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0"
                  aria-label="{{ __('interface.navigation') }}">
                 <a href="{{ url('/') }}"
-                   @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('home')])>
-                    <span class="lh-nav-icon" aria-hidden="true">🏠</span>
-                    {{ __('interface.feed') }}
-                </a>
-                <a href="{{ route('publications.index') }}"
-                   @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('publications.*')])>
+                   @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('home') || request()->routeIs('publications.*')])>
                     <span class="lh-nav-icon" aria-hidden="true">📰</span>
                     {{ __('interface.nav_publications') }}
                 </a>
@@ -199,29 +222,6 @@
                         </a>
                     @endif
 
-                    <a href="{{ route('account.show') }}"
-                       @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('account.*')])>
-                        <span class="lh-nav-icon" aria-hidden="true">👤</span>
-                        {{ __('interface.nav_account') }}
-                    </a>
-                    <form method="post" action="{{ route('logout') }}" class="lg:mt-2 lg:border-t lg:border-slate-200 lg:pt-2">
-                        @csrf
-                        <button type="submit" class="lh-nav-link lg:w-full lg:justify-start">
-                            <span class="lh-nav-icon" aria-hidden="true">↩</span>
-                            {{ __('interface.nav_logout') }}
-                        </button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}"
-                       @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('login')])>
-                        <span class="lh-nav-icon" aria-hidden="true">🔐</span>
-                        {{ __('interface.nav_login') }}
-                    </a>
-                    <a href="{{ route('register') }}"
-                       @class(['lh-nav-link', 'lh-nav-link-active' => request()->routeIs('register')])>
-                        <span class="lh-nav-icon" aria-hidden="true">✨</span>
-                        {{ __('interface.nav_register') }}
-                    </a>
                 @endauth
             </nav>
         </aside>
@@ -246,6 +246,71 @@
             @yield('content')
         </main>
     </div>
+
+    <footer class="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 text-center text-xs lh-faint sm:px-6">
+        <a href="{{ route('about') }}" class="hover:underline">{{ __('interface.nav_about') }}</a>
+        <span class="mx-1" aria-hidden="true">·</span>
+        <span>{{ config('app.name', 'LocalHub') }}</span>
+    </footer>
+
+    @if (session('auth_required'))
+        {{-- Pop-up affiché lorsqu'un visiteur tente d'accéder à une page réservée. --}}
+        <div class="lh-modal-backdrop" data-auth-modal>
+            <div class="lh-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+                <h2 id="auth-modal-title" class="text-lg font-bold text-slate-900">{{ __('interface.auth_required_title') }}</h2>
+                <p class="mt-2 text-sm lh-muted">{{ __('interface.auth_required_message') }}</p>
+                <div class="mt-5 flex flex-wrap gap-2">
+                    <a href="{{ route('login') }}" class="lh-btn">{{ __('interface.nav_login') }}</a>
+                    <a href="{{ route('register') }}" class="lh-btn lh-btn-secondary">{{ __('interface.nav_register') }}</a>
+                    <button type="button" class="lh-btn lh-btn-ghost" data-auth-modal-close>{{ __('interface.close') }}</button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const menu = document.querySelector('[data-account-menu]');
+
+            if (menu) {
+                const bouton = menu.querySelector('[data-account-toggle]');
+                const panneau = menu.querySelector('[data-account-dropdown]');
+
+                const fermer = () => {
+                    menu.classList.remove('is-open');
+                    bouton?.setAttribute('aria-expanded', 'false');
+                };
+
+                bouton?.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    const ouvert = menu.classList.toggle('is-open');
+                    bouton.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+                });
+
+                document.addEventListener('click', (event) => {
+                    if (!menu.contains(event.target)) {
+                        fermer();
+                    }
+                });
+
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape') {
+                        fermer();
+                    }
+                });
+            }
+
+            const modale = document.querySelector('[data-auth-modal]');
+            modale?.querySelector('[data-auth-modal-close]')?.addEventListener('click', () => {
+                modale.classList.add('hidden');
+            });
+            modale?.addEventListener('click', (event) => {
+                if (event.target === modale) {
+                    modale.classList.add('hidden');
+                }
+            });
+        });
+    </script>
 
     @stack('scripts')
 </body>

@@ -43,6 +43,7 @@ class SignalementService
                 'id_signalement' => $signalement->id_signalement,
                 'cible_type' => $type,
                 'motif' => $motif,
+                'lien' => route('moderation.index'),
             ]);
         }
 

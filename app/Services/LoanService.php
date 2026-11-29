@@ -169,6 +169,7 @@ class LoanService
                 'id_outil' => $pret->id_outil,
                 'titre_outil' => $pret->outil?->titre,
                 'apercu' => mb_substr($contenu, 0, 120),
+                'lien' => route('prets.show', $pret),
             ]);
         }
 
@@ -275,6 +276,7 @@ class LoanService
                 'id_outil' => $pret->id_outil,
                 'titre_outil' => $pret->outil?->titre,
                 'statut' => $statut->value,
+                'lien' => route('prets.show', $pret),
             ]);
         }
     }

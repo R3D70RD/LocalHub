@@ -143,6 +143,7 @@ class EvenementService extends ContenuService
                 $this->notifications->envoyer($organisateur, 'evenement.inscription', [
                     'id_evenement' => $evenement->id_evenement,
                     'titre' => $evenement->titre,
+                    'lien' => route('evenements.show', $evenement),
                 ]);
             }
         }

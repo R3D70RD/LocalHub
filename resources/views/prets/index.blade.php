@@ -25,9 +25,13 @@
                         </h2>
                         <p class="mt-1 text-sm lh-muted">
                             {{ __('interface.loan_borrower') }} :
-                            {{ trim(($pret->emprunteur?->prenom ?? '').' '.($pret->emprunteur?->nom ?? '')) }}
+                            @if ($pret->emprunteur)
+                                <a href="{{ route('utilisateurs.show', $pret->emprunteur) }}" class="font-medium text-slate-700 hover:underline">{{ $pret->emprunteur->nomComplet() }}</a>
+                            @endif
                             · {{ __('interface.loan_owner') }} :
-                            {{ trim(($pret->proprietaire?->prenom ?? '').' '.($pret->proprietaire?->nom ?? '')) }}
+                            @if ($pret->proprietaire)
+                                <a href="{{ route('utilisateurs.show', $pret->proprietaire) }}" class="font-medium text-slate-700 hover:underline">{{ $pret->proprietaire->nomComplet() }}</a>
+                            @endif
                         </p>
                     </div>
                     <span class="lh-chip shrink-0">{{ __('interface.statut_'.$pret->statut->value) }}</span>

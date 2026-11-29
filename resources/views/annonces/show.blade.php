@@ -8,7 +8,10 @@
             <div>
                 <h1 class="lh-page-title">{{ $annonce->titre }}</h1>
                 <p class="mt-1 text-sm lh-muted">
-                    {{ __('interface.by_author', ['name' => trim(($annonce->utilisateur?->prenom ?? '').' '.($annonce->utilisateur?->nom ?? ''))]) }}
+                    {{ __('interface.by_author', ['name' => '']) }}
+                    @if ($annonce->utilisateur)
+                        <a href="{{ route('utilisateurs.show', $annonce->utilisateur) }}" class="font-medium text-slate-700 hover:underline">{{ $annonce->utilisateur->nomComplet() }}</a>
+                    @endif
                     · {{ $annonce->created_at?->diffForHumans() }}
                 </p>
                 <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
@@ -70,12 +73,12 @@
                 <div class="mt-4 space-y-3">
                     @forelse ($annonce->offres as $offre)
                         <div class="lh-subtle flex gap-3 p-3">
-                            <span class="lh-avatar" aria-hidden="true">
-                                {{ mb_substr($offre->utilisateur?->prenom ?? $offre->utilisateur?->nom ?? '?', 0, 1) }}
-                            </span>
+                            @include('partials.avatar', ['utilisateur' => $offre->utilisateur])
                             <div class="min-w-0 flex-1">
                                 <p class="text-sm font-medium text-slate-800">
-                                    {{ trim(($offre->utilisateur?->prenom ?? '').' '.($offre->utilisateur?->nom ?? '')) }}
+                                    @if ($offre->utilisateur)
+                                        <a href="{{ route('utilisateurs.show', $offre->utilisateur) }}" class="hover:underline">{{ $offre->utilisateur->nomComplet() }}</a>
+                                    @endif
                                     @if ($offre->montant !== null) · {{ $offre->montant }} $ @endif
                                 </p>
                                 @if ($offre->message)
@@ -97,12 +100,12 @@
         <div class="mt-4 space-y-3">
             @forelse ($annonce->messages as $message)
                 <div class="lh-subtle flex gap-3 p-3">
-                    <span class="lh-avatar" aria-hidden="true">
-                        {{ mb_substr($message->expediteur?->prenom ?? $message->expediteur?->nom ?? '?', 0, 1) }}
-                    </span>
+                    @include('partials.avatar', ['utilisateur' => $message->expediteur])
                     <div class="min-w-0 flex-1">
                         <p class="text-sm font-medium text-slate-800">
-                            {{ trim(($message->expediteur?->prenom ?? '').' '.($message->expediteur?->nom ?? '')) }}
+                            @if ($message->expediteur)
+                                <a href="{{ route('utilisateurs.show', $message->expediteur) }}" class="hover:underline">{{ $message->expediteur->nomComplet() }}</a>
+                            @endif
                             <span class="ml-2 text-xs font-normal lh-faint">{{ $message->created_at?->diffForHumans() }}</span>
                         </p>
                         <p class="mt-1 whitespace-pre-line text-sm text-slate-700">{{ $message->contenu }}</p>

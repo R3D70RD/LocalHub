@@ -43,9 +43,29 @@ class ConversationController extends Controller
         $this->authorize('view', $conversation);
 
         $service->marquerLu($conversation, $request->user());
-        $conversation->load(['membres.utilisateur', 'messages.expediteur']);
+        $conversation->load(['membres.utilisateur']);
+
+        // Les messages supprimés restent visibles sous forme d'espace réservé
+        // afin que les deux participants gardent le fil de la conversation.
+        $conversation->setRelation(
+            'messages',
+            $conversation->messages()->withTrashed()->with('expediteur')->get(),
+        );
 
         return view('conversations.show', compact('conversation'));
+    }
+
+    public function destroyMessage(Request $request, Conversation $conversation, int $message): RedirectResponse
+    {
+        $this->authorize('view', $conversation);
+
+        $modele = $conversation->messages()->withTrashed()->findOrFail($message);
+
+        $this->authorize('deleteMessage', [$conversation, $modele]);
+
+        $modele->delete();
+
+        return back()->with('status', __('interface.message_deleted'));
     }
 
     public function store(Request $request, Conversation $conversation, ConversationService $service): RedirectResponse

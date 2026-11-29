@@ -451,6 +451,11 @@
         width: 1.15rem;
         font-size: 0.95rem;
         line-height: 1;
+        transition: transform 0.18s ease;
+    }
+
+    .lh-nav-link:hover .lh-nav-icon {
+        transform: translateY(-1px) scale(1.08);
     }
 
     .lh-icon-btn {
@@ -727,6 +732,138 @@
     .lh-flash {
         animation: lh-flash 1s ease;
     }
+
+    .lh-avatar-img {
+        object-fit: cover;
+        background-color: var(--lh-subtle);
+    }
+
+    /* Menu de compte du header */
+    .lh-account-menu {
+        position: relative;
+    }
+
+    .lh-account-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem;
+        border: 1px solid transparent;
+        border-radius: var(--lh-radius-btn);
+        background: transparent;
+        cursor: pointer;
+        transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .lh-account-trigger:hover,
+    .lh-account-trigger:focus-visible {
+        background-color: var(--lh-subtle);
+        border-color: var(--lh-border);
+        outline: none;
+    }
+
+    .lh-account-dropdown {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 0.5rem);
+        width: 16rem;
+        padding: 0.5rem;
+        background-color: var(--lh-surface);
+        border: 1px solid var(--lh-border);
+        border-radius: var(--lh-radius-card);
+        box-shadow: var(--lh-shadow-lg);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-6px);
+        transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+        z-index: 60;
+    }
+
+    .lh-account-menu:hover .lh-account-dropdown,
+    .lh-account-menu:focus-within .lh-account-dropdown,
+    .lh-account-menu.is-open .lh-account-dropdown {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .lh-account-head {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.5rem 0.5rem 0.65rem;
+        border-bottom: 1px solid var(--lh-border);
+        margin-bottom: 0.35rem;
+    }
+
+    .lh-account-item {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        width: 100%;
+        padding: 0.55rem 0.6rem;
+        border-radius: var(--lh-radius-btn);
+        color: var(--lh-text-soft);
+        font-size: 0.875rem;
+        text-align: left;
+        transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .lh-account-item:hover {
+        background-color: var(--lh-subtle);
+        color: var(--lh-text);
+    }
+
+    .lh-account-item-danger {
+        color: var(--lh-danger-text);
+    }
+
+    .lh-account-item-danger:hover {
+        background-color: var(--lh-danger-soft);
+        color: var(--lh-danger-text);
+    }
+
+    .lh-account-item-form {
+        border-top: 1px solid var(--lh-border);
+        margin-top: 0.35rem;
+        padding-top: 0.35rem;
+    }
+
+    /* Modale de connexion requise */
+    .lh-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background-color: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(3px);
+        animation: lh-fade 0.2s ease both;
+    }
+
+    .lh-modal {
+        width: 100%;
+        max-width: 26rem;
+        padding: 1.5rem;
+        background-color: var(--lh-surface);
+        border: 1px solid var(--lh-border);
+        border-radius: var(--lh-radius-card);
+        box-shadow: var(--lh-shadow-lg);
+        animation: lh-rise 0.24s ease both;
+    }
+
+    .lh-btn-ghost {
+        border-color: transparent;
+        background-color: transparent;
+        color: var(--lh-muted);
+    }
+
+    .lh-btn-ghost:hover {
+        background-color: var(--lh-subtle);
+        color: var(--lh-text);
+    }
 }
 
 /* En mode sombre, les anciens boutons `bg-slate-900` deviennent une surface
@@ -755,6 +892,15 @@
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+@keyframes lh-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
     }
 }
 

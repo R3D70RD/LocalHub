@@ -66,9 +66,7 @@
         @forelse ($publications as $publication)
             <article class="lh-card lh-card-hover lh-fade-up">
                 <div class="flex items-start gap-3">
-                    <span class="lh-avatar" aria-hidden="true">
-                        {{ mb_substr($publication->utilisateur?->prenom ?? $publication->utilisateur?->nom ?? '?', 0, 1) }}
-                    </span>
+                    @include('partials.avatar', ['utilisateur' => $publication->utilisateur])
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-start justify-between gap-2">
                             <div class="min-w-0">
@@ -78,7 +76,10 @@
                                     </a>
                                 </h2>
                                 <p class="mt-1 text-sm lh-muted">
-                                    {{ __('interface.by_author', ['name' => trim(($publication->utilisateur?->prenom ?? '').' '.($publication->utilisateur?->nom ?? ''))]) }}
+                                    {{ __('interface.by_author', ['name' => '']) }}
+                                    @if ($publication->utilisateur)
+                                        <a href="{{ route('utilisateurs.show', $publication->utilisateur) }}" class="font-medium text-slate-700 hover:underline">{{ $publication->utilisateur->nomComplet() }}</a>
+                                    @endif
                                     @if ($publication->date_creation)
                                         · {{ $publication->date_creation->diffForHumans() }}
                                     @endif

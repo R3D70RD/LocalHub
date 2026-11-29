@@ -112,6 +112,7 @@ class PublicationService
             'id_publication' => $publication->id_publication,
             'titre' => $publication->titre,
             'apercu' => mb_substr($contenu, 0, 120),
+            'lien' => route('publications.show', $publication),
         ]);
 
         return $commentaire;

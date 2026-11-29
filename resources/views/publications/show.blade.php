@@ -8,7 +8,10 @@
             <div>
                 <h1 class="lh-page-title">{{ $publication->titre }}</h1>
                 <p class="mt-1 text-sm lh-muted">
-                    {{ __('interface.by_author', ['name' => trim(($publication->utilisateur?->prenom ?? '').' '.($publication->utilisateur?->nom ?? ''))]) }}
+                    {{ __('interface.by_author', ['name' => '']) }}
+                    @if ($publication->utilisateur)
+                        <a href="{{ route('utilisateurs.show', $publication->utilisateur) }}" class="font-medium text-slate-700 hover:underline">{{ $publication->utilisateur->nomComplet() }}</a>
+                    @endif
                     @if ($publication->date_creation)
                         · {{ $publication->date_creation->diffForHumans() }}
                     @endif
@@ -154,12 +157,12 @@
         <div class="mt-4 space-y-3">
             @forelse ($publication->commentaires as $commentaire)
                 <div class="lh-subtle flex gap-3 p-3">
-                    <span class="lh-avatar" aria-hidden="true">
-                        {{ mb_substr($commentaire->utilisateur?->prenom ?? $commentaire->utilisateur?->nom ?? '?', 0, 1) }}
-                    </span>
+                    @include('partials.avatar', ['utilisateur' => $commentaire->utilisateur])
                     <div class="min-w-0 flex-1">
                         <p class="text-sm font-medium text-slate-800">
-                            {{ trim(($commentaire->utilisateur?->prenom ?? '').' '.($commentaire->utilisateur?->nom ?? '')) }}
+                            @if ($commentaire->utilisateur)
+                                <a href="{{ route('utilisateurs.show', $commentaire->utilisateur) }}" class="hover:underline">{{ $commentaire->utilisateur->nomComplet() }}</a>
+                            @endif
                             <span class="ml-2 text-xs font-normal lh-faint">
                                 {{ $commentaire->created_at?->diffForHumans() }}
                             </span>

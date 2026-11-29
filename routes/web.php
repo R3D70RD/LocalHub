@@ -28,6 +28,7 @@ use App\Http\Controllers\RencontreMembreController;
 use App\Http\Controllers\SignalementController;
 use App\Http\Controllers\SuiviController;
 use App\Http\Controllers\TraductionController;
+use App\Http\Controllers\UtilisateurController;
 use App\Http\Middleware\EnsureManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -175,6 +176,9 @@ Route::get('/messages/{conversation}', [ConversationController::class, 'show'])
 Route::post('/messages/{conversation}', [ConversationController::class, 'store'])
     ->middleware(['auth', 'throttle:messages'])->name('conversations.messages.store');
 
+Route::delete('/messages/{conversation}/messages/{message}', [ConversationController::class, 'destroyMessage'])
+    ->middleware(['auth', 'throttle:mutations'])->name('conversations.messages.destroy');
+
 // Suivi de publication
 Route::post('/publications/{publication}/suivre', [SuiviController::class, 'store'])
     ->middleware(['auth', 'throttle:mutations'])->name('publications.suivre');
@@ -191,6 +195,9 @@ Route::post('/notifications/read-all', [NotificationController::class, 'toutLire
 
 Route::post('/notifications/{notification}/read', [NotificationController::class, 'lire'])
     ->middleware(['auth', 'throttle:notifications'])->name('notifications.read');
+
+Route::get('/notifications/{notification}/open', [NotificationController::class, 'ouvrir'])
+    ->middleware(['auth', 'throttle:notifications'])->name('notifications.open');
 
 Route::get('/recherche/publications', RecherchePublicationController::class)
     ->name('recherche.publications');
@@ -222,13 +229,26 @@ Route::post('/connexion', [AuthController::class, 'login'])
 Route::post('/deconnexion', [AuthController::class, 'logout'])
     ->middleware('auth')->name('logout');
 
+// Profils publics
+Route::get('/utilisateurs/{utilisateur}', [UtilisateurController::class, 'show'])
+    ->whereNumber('utilisateur')->name('utilisateurs.show');
+
 // compte
 
 // Fil unifié (accueil)
 Route::get('/', [FilController::class, 'index'])->name('home');
 
+// Page à propos
+Route::view('/a-propos', 'pages.about')->name('about');
+
 Route::get('/compte', [CompteController::class, 'show'])
     ->middleware('auth')->name('account.show');
+
+Route::post('/compte/profil', [CompteController::class, 'updateProfil'])
+    ->middleware(['auth', 'throttle:mutations'])->name('account.profile.update');
+
+Route::put('/compte/localisation', [CompteController::class, 'updateLocalisation'])
+    ->middleware(['auth', 'throttle:mutations'])->name('account.localisation.update');
 
 Route::put('/compte/mot-de-passe', [CompteController::class, 'updatePassword'])
     ->middleware(['auth', 'throttle:mutations'])->name('account.password.update');
