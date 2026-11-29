@@ -53,9 +53,9 @@
 
         <div class="mt-4 grid gap-4 sm:grid-cols-2">
             @forelse ($publications as $publication)
-                <article class="lh-card lh-card-hover lh-fade-up">
+                <article class="lh-card lh-card-hover lh-fade-up relative">
                     <h3 class="font-semibold text-slate-900">
-                        <a href="{{ route('publications.show', $publication) }}" class="hover:underline">
+                        <a href="{{ route('publications.show', $publication) }}" class="lh-stretched-link hover:underline">
                             {{ $publication->titre }}
                         </a>
                     </h3>

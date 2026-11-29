@@ -64,14 +64,14 @@
 
     <section class="space-y-4">
         @forelse ($publications as $publication)
-            <article class="lh-card lh-card-hover lh-fade-up">
+            <article class="lh-card lh-card-hover lh-fade-up relative">
                 <div class="flex items-start gap-3">
                     @include('partials.avatar', ['utilisateur' => $publication->utilisateur])
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <h2 class="lh-section-title leading-snug">
-                                    <a href="{{ route('publications.show', $publication) }}" class="hover:underline">
+                                    <a href="{{ route('publications.show', $publication) }}" class="lh-stretched-link hover:underline">
                                         {{ $publication->titre }}
                                     </a>
                                 </h2>

@@ -110,6 +110,41 @@ class FeedScopingTest extends TestCase
         $this->assertTrue($feed->peutVoir(null, $pays));
     }
 
+    public function test_le_fil_offre_un_composeur_de_publication_aux_membres(): void
+    {
+        $geo = $this->creerContexteGeo();
+        $alex = $this->utilisateurGeo('Tremblay', $geo['montreal'], $geo['plateau']);
+
+        $this->actingAs($alex)
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('action="'.route('publications.store').'"', false)
+            ->assertSee('name="titre"', false)
+            ->assertSee('name="description"', false)
+            ->assertSee(__('interface.publish'));
+    }
+
+    public function test_le_composeur_est_absent_pour_un_visiteur(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('action="'.route('publications.store').'"', false);
+    }
+
+    public function test_les_cartes_du_fil_sont_entierement_cliquables(): void
+    {
+        $geo = $this->creerContexteGeo();
+        $sarah = $this->utilisateurGeo('Gagnon', $geo['montreal'], $geo['plateau']);
+        $alex = $this->utilisateurGeo('Tremblay', $geo['montreal'], $geo['plateau']);
+
+        $this->publication($sarah, 'Carte cliquable', 'quartier');
+
+        $this->actingAs($alex)
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('lh-stretched-link', false);
+    }
+
     private function publication($auteur, string $titre, string $portee): Publication
     {
         return Publication::create([

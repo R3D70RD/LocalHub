@@ -53,23 +53,29 @@
             @error('portee') <p class="{{ $errorClass }}">{{ $message }}</p> @enderror
         </div>
 
-        <div>
+        <div class="min-w-0">
             <label for="date_debut" class="{{ $labelClass }}">{{ __('interface.event_start') }}</label>
-            <input id="date_debut" name="date_debut" type="datetime-local"
-                   value="{{ old('date_debut', $formatDate($entite?->date_debut)) }}" class="{{ $inputClass }}">
+            <div class="lh-datetime">
+                <span class="lh-datetime-icon" aria-hidden="true">📅</span>
+                <input id="date_debut" name="date_debut" type="datetime-local"
+                       value="{{ old('date_debut', $formatDate($entite?->date_debut)) }}">
+            </div>
             @error('date_debut') <p class="{{ $errorClass }}">{{ $message }}</p> @enderror
         </div>
 
-        <div>
+        <div class="min-w-0">
             <label for="date_fin" class="{{ $labelClass }}">{{ __('interface.event_end') }}</label>
-            <input id="date_fin" name="date_fin" type="datetime-local"
-                   value="{{ old('date_fin', $formatDate($entite?->date_fin)) }}" class="{{ $inputClass }}">
+            <div class="lh-datetime">
+                <span class="lh-datetime-icon" aria-hidden="true">📅</span>
+                <input id="date_fin" name="date_fin" type="datetime-local"
+                       value="{{ old('date_fin', $formatDate($entite?->date_fin)) }}">
+            </div>
             @error('date_fin') <p class="{{ $errorClass }}">{{ $message }}</p> @enderror
         </div>
 
         <div class="sm:col-span-2">
             <p class="text-xs text-slate-500">{{ __('interface.time_hint') }}</p>
-            <div class="mt-2 flex flex-wrap gap-2">
+            <div class="lh-quick-dates mt-2">
                 <button type="button" class="lh-btn lh-btn-secondary lh-btn-sm" data-date-preset="0">
                     {{ __('interface.quick_today') }}
                 </button>

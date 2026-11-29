@@ -48,14 +48,14 @@
 
     <section class="space-y-4">
         @forelse ($entites as $entite)
-            <article class="lh-card lh-card-hover lh-fade-up">
+            <article class="lh-card lh-card-hover lh-fade-up relative">
                 <div class="flex items-start gap-3">
                     @include('partials.avatar', ['utilisateur' => $entite->utilisateur])
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <h2 class="lh-section-title leading-snug">
-                                    <a href="{{ route($routePrefix.'.show', $entite) }}" class="hover:underline">
+                                    <a href="{{ route($routePrefix.'.show', $entite) }}" class="lh-stretched-link hover:underline">
                                         {{ $entite->titre }}
                                     </a>
                                 </h2>
