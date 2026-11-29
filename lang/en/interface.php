@@ -296,6 +296,10 @@ return [
     'event_unavailable' => 'This event is no longer available.',
     'meetup_unavailable' => 'This meetup is no longer available.',
 
+    // Theme
+    'theme_switch_to_dark' => 'Switch to dark theme',
+    'theme_switch_to_light' => 'Switch to light theme',
+
     // API
     'idempotency_key_invalid' => 'The idempotency key is invalid (255 alphanumeric characters maximum).',
 ];

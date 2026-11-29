@@ -296,6 +296,10 @@ return [
     'event_unavailable' => 'Cet événement n’est plus disponible.',
     'meetup_unavailable' => 'Cette rencontre n’est plus disponible.',
 
+    // Thème
+    'theme_switch_to_dark' => 'Activer le thème sombre',
+    'theme_switch_to_light' => 'Activer le thème clair',
+
     // API
     'idempotency_key_invalid' => 'La clé d’idempotence est invalide (255 caractères alphanumériques au maximum).',
 ];
