@@ -55,6 +55,8 @@ Services Compose :
 
 ## Comptes de démonstration
 
+> **Développement uniquement.** Ces comptes sont créés par `DatabaseSeeder` avec des mots de passe faibles. En production, définir `ADMIN_EMAIL`/`ADMIN_PASSWORD` forts (ou les laisser vides pour ne créer aucun administrateur) et ne jamais réutiliser ces identifiants.
+
 | Courriel | Mot de passe | Rôle |
 |---|---|---|
 | `admin@localhub.test` | `admin1234` | Gestionnaire (valeurs `ADMIN_*` du `.env`) |
@@ -73,9 +75,15 @@ Variables notables du `.env` :
 | `APP_URL` | `http://localhost:8080` |
 | `APP_LOCALE`, `APP_FALLBACK_LOCALE` | Langue de l'interface (`en` par défaut dans l'exemple, interface FR/EN disponible) |
 | `DB_CONNECTION`, `DB_HOST`, `DB_PORT` | `mysql`, `db`, `3306` (port `3307` côté hôte) |
-| `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | `localhub`, `user-docker`, `docker_password` |
+| `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | `localhub`, `user-docker`, `docker_password` (Docker local uniquement) |
 | `SESSION_DRIVER`, `QUEUE_CONNECTION`, `CACHE_STORE` | `database` |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NOM`, `ADMIN_PRENOM`, `ADMIN_VILLE` | Compte gestionnaire créé par le seeder |
+| `SESSION_SECURE_COOKIE` | `true` par défaut quand `APP_ENV=production` |
+| `TRUSTED_PROXIES` | IP des reverse proxies de confiance (vide si exposition directe) |
+| `CORS_ALLOWED_ORIGINS` | Origines navigateur autorisées pour `/api/v1` (vide = défauts localhost) |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NOM`, `ADMIN_PRENOM`, `ADMIN_VILLE` | Compte gestionnaire créé par le seeder ; aucun admin si le courriel ou le mot de passe est vide |
+| `LIBRETRANSLATE_ALLOWED_HOSTS` | Liste blanche optionnelle d'hôtes pour le service de traduction |
+
+> Un modèle de production est fourni dans `.env.production.example` (`APP_DEBUG=false`, cookie sécurisé, CORS restreint).
 
 ## Fonctionnalités disponibles
 

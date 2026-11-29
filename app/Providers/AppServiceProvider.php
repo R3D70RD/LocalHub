@@ -24,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
                 'libretranslate' => new TraducteurLibreTranslate(
                     config('traduction.libretranslate.url'),
                     config('traduction.libretranslate.api_key'),
+                    config('traduction.libretranslate.allowed_hosts', []),
                 ),
                 default => new TraducteurOff,
             };

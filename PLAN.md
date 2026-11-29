@@ -198,7 +198,7 @@ Objectif : polir le produit jusqu'à ce qu'il soit prêt à être mis en ligne, 
   - [x] Étape 4/8 — Modération réservée aux admins (rôle `moderateur` retiré) et policies restantes (`Pret`, `Signalement`, `Conversation`, `Notification`, `AvisPret`, `Suivi`), visibilité ajoutée aux commentaires/réactions
   - [x] Étape 5/8 — En-têtes HTTP de base (`SecurityHeaders`, HSTS en prod), proxies de confiance et durcissement Apache (`headers`, plus d'index de répertoire)
   - [x] Étape 6/8 — CORS par liste blanche (`CORS_ALLOWED_ORIGINS`), cookie de session `secure` par défaut en production, limiteurs nommés (`api`, `auth`, `inscription`, `messages`, `signalements`, `notifications`, `mutations`)
-  - [ ] Étape 7/8 — Secrets et configuration de production
+  - [x] Étape 7/8 — Secrets et configuration de production (plus de mot de passe admin par défaut, seeder sûr, `.env.production.example`, `.env.*` ignorés, URL LibreTranslate validée)
   - [ ] Étape 8/8 — Nettoyage des endpoints et suite de régression sécurité
 - [ ] Corrections et finition — résolution des erreurs connues, nettoyage des vues historiques, accessibilité, performances perçues et cohérence visuelle
 - [ ] Mise en ligne — préparation du déploiement de production : configuration, surveillance, sauvegardes et documentation opérationnelle

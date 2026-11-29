@@ -18,7 +18,10 @@ Toutes les réponses sont en JSON. Les routes d'écriture exigent un jeton Sanct
 curl -X POST http://localhost:8080/api/v1/auth/token \
   -H 'Accept: application/json' \
   -H 'Content-Type: application/json' \
-  -d '{"courriel":"alex.tremblay@localhub.test","mot_de_passe":"password"}'
+  -d '{"courriel":"votre.courriel@exemple.ca","mot_de_passe":"votre-mot-de-passe"}'
+
+> En développement uniquement, un compte de démonstration existe
+> (`alex.tremblay@localhub.test` / `password`, créé par le seeder).
 ```
 
 ## Fil de quartier

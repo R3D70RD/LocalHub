@@ -31,16 +31,23 @@ class DatabaseSeeder extends Seeder
 
         $pays = Pays::query()->where('code', 'CA')->firstOrFail();
 
-        $admin = User::updateOrCreate(
-            ['courriel' => config('admin.email')],
-            [
-                'nom' => config('admin.nom'),
-                'prenom' => config('admin.prenom'),
-                'mot_de_passe' => Hash::make(config('admin.password')),
-                'role' => User::ROLE_MANAGER,
-            ],
-        );
-        $this->localiser($admin, 'Montréal', 'Le Plateau-Mont-Royal');
+        $adminEmail = config('admin.email');
+        $adminPassword = config('admin.password');
+
+        if (filled($adminEmail) && filled($adminPassword)) {
+            $admin = User::updateOrCreate(
+                ['courriel' => $adminEmail],
+                [
+                    'nom' => config('admin.nom'),
+                    'prenom' => config('admin.prenom'),
+                    'mot_de_passe' => Hash::make($adminPassword),
+                    'role' => User::ROLE_MANAGER,
+                ],
+            );
+            $this->localiser($admin, 'Montréal', 'Le Plateau-Mont-Royal');
+        } else {
+            $this->command?->warn('ADMIN_EMAIL/ADMIN_PASSWORD non définis : aucun administrateur créé.');
+        }
 
         $utilisateurs = [
             ['nom' => 'Tremblay', 'prenom' => 'Alex', 'courriel' => 'alex.tremblay@localhub.test', 'ville' => 'Montréal', 'quartier' => 'Le Plateau-Mont-Royal'],
