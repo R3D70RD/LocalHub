@@ -20,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // (lu par le middleware TrustProxies au moment de la requête).
         $middleware->append(SecurityHeaders::class);
 
+        // Applique le limiteur nommé « api » à toutes les routes /api/v1.
+        $middleware->throttleApi('api');
+
         $middleware->web(append: [
             SetLocale::class,
         ]);
