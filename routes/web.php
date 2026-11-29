@@ -260,6 +260,7 @@ Route::delete('/compte', [CompteController::class, 'destroy'])
 Route::middleware(['auth', EnsureManager::class, 'throttle:mutations'])->group(function () {
     Route::get('/administration', [AdminController::class, 'index'])
         ->name('admin.index');
-    Route::delete('/administration/images/{publication}', [AdminController::class, 'destroyImage'])
+    Route::delete('/administration/images/{media}', [AdminController::class, 'destroyImage'])
+        ->whereNumber('media')
         ->name('admin.images.destroy');
 });
