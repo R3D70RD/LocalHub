@@ -6,6 +6,9 @@
     <div class="auth-wrapper">
         <div class="auth-card">
             <header class="auth-header">
+                <div class="mb-4 flex justify-center">
+                    <span class="lh-brand-mark" aria-hidden="true">LH</span>
+                </div>
                 <h1>Créer un compte</h1>
                 <p class="auth-subtitle">Rejoignez la communauté et partagez vos outils.</p>
             </header>
@@ -95,7 +98,7 @@
                 </div>
 
                 <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
-@error('g-recaptcha-response') <p>{{ $message }}</p> @enderror
+@error('g-recaptcha-response') <p class="form-error">{{ $message }}</p> @enderror
 
 
                 <button type="submit" class="btn-primary">Créer le compte</button>
@@ -109,6 +112,11 @@
 @endsection
 
 @push('scripts')
+    @if (config('services.recaptcha.site_key'))
+        {{-- Sans ce script, le widget .g-recaptcha reste invisible. --}}
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @endif
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const ville = document.getElementById('id_ville');

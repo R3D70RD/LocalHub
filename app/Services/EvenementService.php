@@ -65,7 +65,7 @@ class EvenementService extends ContenuService
     {
         $timezone = $donnees['timezone_id'] ?? $evenement->timezone_id;
         $valeurs = Arr::only($donnees, [
-            'titre', 'description', 'id_categorie', 'portee', 'lieu', 'capacite', 'statut',
+            'titre', 'description', 'id_categorie', 'portee', 'lieu', 'capacite',
         ]);
 
         if (array_key_exists('date_debut', $donnees)) {
@@ -99,6 +99,18 @@ class EvenementService extends ContenuService
 
     public function inscrire(Evenement $evenement, User $utilisateur): InscriptionEvenement
     {
+        if (! $this->feed->peutVoirEntite($utilisateur, $evenement)) {
+            throw ValidationException::withMessages([
+                'evenement' => __('interface.event_unavailable'),
+            ]);
+        }
+
+        if ($evenement->utilisateur !== null && $this->blocages->estBloqueEntre($utilisateur, $evenement->utilisateur)) {
+            throw ValidationException::withMessages([
+                'evenement' => __('interface.blocked_interaction'),
+            ]);
+        }
+
         $inscription = DB::transaction(function () use ($evenement, $utilisateur) {
             $existante = $evenement->inscriptions()
                 ->where('id_utilisateur', $utilisateur->id_utilisateur)
@@ -131,6 +143,7 @@ class EvenementService extends ContenuService
                 $this->notifications->envoyer($organisateur, 'evenement.inscription', [
                     'id_evenement' => $evenement->id_evenement,
                     'titre' => $evenement->titre,
+                    'lien' => route('evenements.show', $evenement),
                 ]);
             }
         }

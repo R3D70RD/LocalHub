@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\PorteeVisibilite;
 use App\Models\Outil;
 use App\Models\User;
+use App\Support\Pagination;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -25,7 +26,7 @@ class OutilService
     public function liste(?User $lecteur, array $filtres = []): LengthAwarePaginator
     {
         $scope = $this->feed->normaliserScope($filtres['scope'] ?? null);
-        $parPage = max(1, min(50, (int) ($filtres['par_page'] ?? 12)));
+        $parPage = Pagination::parPage($filtres['par_page'] ?? null, 12);
 
         $requete = Outil::query()
             ->with([
@@ -83,7 +84,7 @@ class OutilService
     {
         return DB::transaction(function () use ($outil, $donnees, $images) {
             $autorisees = Arr::only($donnees, [
-                'titre', 'description', 'id_categorie', 'portee', 'etat', 'caution', 'disponible', 'statut',
+                'titre', 'description', 'id_categorie', 'portee', 'etat', 'caution', 'disponible',
             ]);
 
             $nullable = ['id_categorie', 'caution'];

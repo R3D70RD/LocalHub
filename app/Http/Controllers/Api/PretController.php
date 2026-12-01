@@ -12,9 +12,11 @@ use App\Models\Outil;
 use App\Models\Pret;
 use App\Services\IdempotencyService;
 use App\Services\LoanService;
+use App\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class PretController extends Controller
@@ -32,16 +34,18 @@ class PretController extends Controller
             ->pourUtilisateur($request->user()->id_utilisateur)
             ->with(['outil', 'proprietaire', 'emprunteur'])
             ->orderByDesc('id_pret')
-            ->paginate((int) $request->query('par_page', 15));
+            ->paginate(Pagination::parPage($request->query('par_page')));
 
         return PretResource::collection($prets);
     }
 
     public function store(DemanderPretRequest $request, Outil $outil): JsonResponse
     {
+        $cle = $this->cleIdempotence($request);
+
         try {
             $resultat = $this->idempotence->executer(
-                $request->header('Idempotency-Key'),
+                $cle,
                 $request->user(),
                 'api.prets.store.'.$outil->id_outil,
                 'POST',
@@ -62,7 +66,7 @@ class PretController extends Controller
 
     public function show(Pret $pret): PretResource
     {
-        $this->prets->verifierParticipant($pret, request()->user());
+        $this->authorize('view', $pret);
 
         $pret->load(['outil', 'proprietaire', 'emprunteur', 'messages.expediteur']);
 
@@ -71,9 +75,11 @@ class PretController extends Controller
 
     public function transition(TransitionPretRequest $request, Pret $pret): JsonResponse
     {
+        $cle = $this->cleIdempotence($request);
+
         try {
             $resultat = $this->idempotence->executer(
-                $request->header('Idempotency-Key'),
+                $cle,
                 $request->user(),
                 'api.prets.transition.'.$pret->id_pret,
                 'POST',
@@ -100,7 +106,7 @@ class PretController extends Controller
 
     public function messages(Pret $pret): AnonymousResourceCollection
     {
-        $this->prets->verifierParticipant($pret, request()->user());
+        $this->authorize('view', $pret);
 
         return MessageResource::collection(
             $pret->messages()->with('expediteur')->orderBy('id_message')->get()
@@ -126,5 +132,27 @@ class PretController extends Controller
         $message->load('expediteur');
 
         return (new MessageResource($message))->response()->setStatusCode(201);
+    }
+
+    /**
+     * Valide l'en-tête `Idempotency-Key` avant qu'il ne soit haché et stocké.
+     * Une valeur absente est acceptée (pas de rejeu), mais une valeur fournie
+     * doit rester courte et composée de caractères sûrs.
+     */
+    private function cleIdempotence(Request $request): ?string
+    {
+        $cle = $request->header('Idempotency-Key');
+
+        if ($cle === null || $cle === '') {
+            return null;
+        }
+
+        if (! is_string($cle) || strlen($cle) > 255 || preg_match('/^[A-Za-z0-9._:-]+$/', $cle) !== 1) {
+            throw ValidationException::withMessages([
+                'Idempotency-Key' => __('interface.idempotency_key_invalid'),
+            ]);
+        }
+
+        return $cle;
     }
 }

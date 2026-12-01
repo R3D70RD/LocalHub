@@ -1,7 +1,7 @@
 @php
     use App\Models\Category;
 
-    $inputClass = 'w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-slate-500 focus:outline-none focus:ring-1 focus:ring-slate-500';
+    $inputClass = 'lh-input';
     $labelClass = 'mb-1 block text-sm font-medium text-slate-700';
     $errorClass = 'mt-1 text-sm text-rose-600';
 
@@ -48,11 +48,24 @@
             @error('portee') <p class="{{ $errorClass }}">{{ $message }}</p> @enderror
         </div>
 
-        <div>
+        <div class="sm:col-span-2">
             <label for="date_heure" class="{{ $labelClass }}">{{ __('interface.meeting_time') }}</label>
             <input id="date_heure" name="date_heure" type="datetime-local"
                    value="{{ old('date_heure', $entite?->date_heure?->format('Y-m-d\TH:i')) }}" class="{{ $inputClass }}">
             @error('date_heure') <p class="{{ $errorClass }}">{{ $message }}</p> @enderror
+
+            <p class="mt-2 text-xs text-slate-500">{{ __('interface.time_hint') }}</p>
+            <div class="mt-2 flex flex-wrap gap-2">
+                <button type="button" class="lh-btn lh-btn-secondary lh-btn-sm" data-date-preset="0">
+                    {{ __('interface.quick_today') }}
+                </button>
+                <button type="button" class="lh-btn lh-btn-secondary lh-btn-sm" data-date-preset="1">
+                    {{ __('interface.quick_tomorrow') }}
+                </button>
+                <button type="button" class="lh-btn lh-btn-secondary lh-btn-sm" data-date-preset="7">
+                    {{ __('interface.quick_next_week') }}
+                </button>
+            </div>
         </div>
 
         <div>
@@ -78,3 +91,29 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const champ = document.getElementById('date_heure');
+
+            if (!champ) {
+                return;
+            }
+
+            const formater = (date) => {
+                const pad = (n) => String(n).padStart(2, '0');
+                return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+            };
+
+            document.querySelectorAll('[data-date-preset]').forEach((bouton) => {
+                bouton.addEventListener('click', () => {
+                    const date = new Date();
+                    date.setDate(date.getDate() + Number(bouton.dataset.datePreset));
+                    date.setHours(19, 0, 0, 0);
+                    champ.value = formater(date);
+                });
+            });
+        });
+    </script>
+@endpush

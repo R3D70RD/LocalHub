@@ -3,26 +3,27 @@
 @section('title', $titre)
 
 @section('content')
-    <div class="mx-auto max-w-2xl rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 class="text-2xl font-semibold text-slate-900">{{ $titre }}</h1>
+    <div class="mx-auto max-w-2xl">
+        <h1 class="lh-page-title mb-6">{{ $titre }}</h1>
 
-        <form method="post" action="{{ $action }}" class="mt-6 space-y-5">
-            @csrf
-            @if ($methode !== 'POST')
-                @method($methode)
-            @endif
+        <div class="lh-card">
+            <form method="post" action="{{ $action }}" class="space-y-5">
+                @csrf
+                @if ($methode !== 'POST')
+                    @method($methode)
+                @endif
 
-            @include($formPartial, ['entite' => $entite])
+                @include($formPartial, ['entite' => $entite])
 
-            <div class="flex items-center gap-3 pt-2">
-                <button type="submit"
-                        class="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">
-                    {{ __('interface.save') }}
-                </button>
-                <a href="{{ $retour }}" class="text-sm text-slate-600 hover:text-slate-900 hover:underline">
-                    {{ __('interface.cancel') }}
-                </a>
-            </div>
-        </form>
+                <div class="flex items-center gap-3 border-t border-slate-100 pt-4">
+                    <button type="submit" class="lh-btn">
+                        {{ __('interface.save') }}
+                    </button>
+                    <a href="{{ $retour }}" class="text-sm lh-muted hover:text-slate-900">
+                        {{ __('interface.cancel') }}
+                    </a>
+                </div>
+            </form>
+        </div>
     </div>
 @endsection

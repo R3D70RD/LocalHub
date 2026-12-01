@@ -3,7 +3,7 @@
 return [
     // Navigation
     'app_name' => 'LocalHub',
-    'nav_publications' => 'Posts',
+    'nav_publications' => 'Feed',
     'nav_tools' => 'Tools',
     'nav_account' => 'My account',
     'nav_admin' => 'Administration',
@@ -12,6 +12,8 @@ return [
     'nav_logout' => 'Sign out',
     'language' => 'Language',
     'apply' => 'Apply',
+    'tagline' => 'Neighbourhood platform',
+    'navigation' => 'Navigation',
 
     // Feed
     'publication' => 'Published posts',
@@ -20,7 +22,7 @@ return [
     'publications_intro_guest' => 'Discover country-wide posts. Sign in to see posts from your city and neighbourhood.',
     'guest_country_only' => 'You are not signed in: only country-wide posts are shown. Sign in to see posts from your city and neighbourhood.',
     'new_publication' => 'New post',
-    'search' => 'Search posts',
+    'search' => 'Search',
     'search_placeholder' => 'Title or description…',
     'searching' => 'Searching...',
     'no_results' => 'No results.',
@@ -49,6 +51,7 @@ return [
     'inactive' => 'Inactive',
     'image' => 'Image',
     'images' => 'Images (max. 6)',
+    'images_max' => 'You cannot upload more than :max images.',
     'existing_images' => 'Existing images',
     'delete_image' => 'Delete image',
     'save' => 'Save',
@@ -252,6 +255,7 @@ return [
     'send_report' => 'Send report',
     'report_sent' => 'Report sent to moderation.',
     'report_handled' => 'Report handled.',
+    'report_already_handled' => 'This report has already been handled.',
     'moderation_action_rejeter' => 'Reject',
     'moderation_action_masquer' => 'Hide',
     'moderation_action_avertir' => 'Warn',
@@ -286,4 +290,80 @@ return [
     'no_conversations' => 'No conversations.',
     'conversation_with' => 'Conversation with :name',
     'conversation_self' => 'You cannot message yourself.',
+
+    // Interactions
+    'blocked_interaction' => 'You cannot interact with this user.',
+    'conversation_blocked' => 'You cannot exchange messages with this user.',
+    'offer_own_item' => 'You cannot make an offer on your own post.',
+    'event_unavailable' => 'This event is no longer available.',
+    'meetup_unavailable' => 'This meetup is no longer available.',
+
+    // Theme
+    'theme_switch_to_dark' => 'Switch to dark theme',
+    'theme_switch_to_light' => 'Switch to light theme',
+
+    // Account menu
+    'view_my_profile' => 'View my profile',
+    'close' => 'Close',
+    'auth_required_title' => 'Sign-in required',
+    'auth_required_message' => 'You need to be signed in to access this page. Sign in or create an account to continue.',
+
+    // Profile and account
+    'edit_profile' => 'Edit my profile',
+    'profile_picture' => 'Profile picture',
+    'profile_picture_hint' => 'JPG, PNG or WebP — 4 MB maximum.',
+    'remove_profile_picture' => 'Remove picture',
+    'bio' => 'Bio',
+    'bio_placeholder' => 'Tell people a little about yourself…',
+    'profile_updated' => 'Profile updated.',
+    'my_location' => 'My location',
+    'location_hint' => 'Change your city or neighbourhood at any time.',
+    'city' => 'City',
+    'neighbourhood' => 'Neighbourhood',
+    'city_only' => 'City only',
+    'quartier_invalide' => 'This neighbourhood does not belong to the selected city.',
+    'location_updated' => 'Location updated.',
+
+    // Account settings
+    'account_settings' => 'Account settings',
+    'account_settings_intro' => 'Manage your blocked users, password and account deletion.',
+    'change_password' => 'Change password',
+    'current_password' => 'Current password',
+    'new_password' => 'New password',
+    'confirm_password' => 'Confirm new password',
+    'update_password' => 'Update password',
+    'delete_account' => 'Delete my account',
+    'delete_account_hint' => 'This action is permanent and will remove all your data.',
+    'confirm_delete_account' => 'Permanently delete your account?',
+    'password' => 'Password',
+
+    // Messaging
+    'message_deleted' => 'This message was deleted.',
+    'confirm_delete_message' => 'Delete this message?',
+
+    // Date and time
+    'time_hint' => 'Pick a date and time, or use a shortcut.',
+    'quick_today' => 'Today',
+    'quick_tomorrow' => 'Tomorrow',
+    'quick_next_week' => 'In one week',
+
+    // About
+    'nav_about' => 'About',
+    'about' => 'About',
+    'about_title' => 'About LocalHub',
+    'about_intro' => 'LocalHub brings neighbours together: share news, lend a tool, ask for a hand, trade on the market or organise a meetup.',
+    'about_mission_title' => 'Our mission',
+    'about_mission' => 'Build trusted connections at the neighbourhood level. Every post, loan and event stays close to home, in its author’s language.',
+    'about_features_title' => 'What you can do',
+    'about_feature_feed' => 'Follow the neighbourhood feed and react to posts.',
+    'about_feature_tools' => 'Borrow a tool from a neighbour or lend your own.',
+    'about_feature_help' => 'Ask for help or offer yours.',
+    'about_feature_market' => 'Sell, give away or look for items with neighbours.',
+    'about_feature_events' => 'Discover and organise local activities.',
+    'about_feature_meetups' => 'Meet neighbours around shared interests.',
+    'about_values_title' => 'Our values',
+    'about_values' => 'Closeness, trust and respect. LocalHub deliberately stays local: no international expansion until the Canadian community is well served.',
+
+    // API
+    'idempotency_key_invalid' => 'The idempotency key is invalid (255 alphanumeric characters maximum).',
 ];

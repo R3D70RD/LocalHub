@@ -3,48 +3,67 @@
 @section('title', __('interface.my_loans'))
 
 @section('content')
-    <div class="mb-6 flex items-end justify-between">
+    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <h1 class="text-2xl font-semibold text-slate-900">{{ __('interface.my_loans') }}</h1>
+            <h1 class="lh-page-title">{{ __('interface.my_loans') }}</h1>
+            <p class="mt-1 text-sm lh-muted">{{ __('interface.tools_intro') }}</p>
         </div>
-        <a href="{{ route('outils.index') }}" class="text-sm font-medium text-indigo-600 hover:underline">
+        <a href="{{ route('outils.index') }}" class="lh-btn lh-btn-secondary self-start sm:self-auto">
             {{ __('interface.tools') }} →
         </a>
     </div>
 
     <section class="space-y-4">
         @forelse ($prets as $pret)
-            <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+            <article class="lh-card lh-card-hover lh-fade-up">
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <h2 class="text-lg font-semibold text-slate-900">
+                        <h2 class="lh-section-title">
                             <a href="{{ route('prets.show', $pret) }}" class="hover:underline">
                                 {{ $pret->outil?->titre }}
                             </a>
                         </h2>
-                        <p class="mt-1 text-sm text-slate-500">
+                        <p class="mt-1 text-sm lh-muted">
                             {{ __('interface.loan_borrower') }} :
-                            {{ trim(($pret->emprunteur?->prenom ?? '').' '.($pret->emprunteur?->nom ?? '')) }}
+                            @if ($pret->emprunteur)
+                                <a href="{{ route('utilisateurs.show', $pret->emprunteur) }}" class="font-medium text-slate-700 hover:underline">{{ $pret->emprunteur->nomComplet() }}</a>
+                            @endif
                             · {{ __('interface.loan_owner') }} :
-                            {{ trim(($pret->proprietaire?->prenom ?? '').' '.($pret->proprietaire?->nom ?? '')) }}
+                            @if ($pret->proprietaire)
+                                <a href="{{ route('utilisateurs.show', $pret->proprietaire) }}" class="font-medium text-slate-700 hover:underline">{{ $pret->proprietaire->nomComplet() }}</a>
+                            @endif
                         </p>
                     </div>
-                    <span class="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-                        {{ __('interface.statut_'.$pret->statut->value) }}
-                    </span>
+                    <span class="lh-chip shrink-0">{{ __('interface.statut_'.$pret->statut->value) }}</span>
                 </div>
-                <p class="mt-3 text-sm text-slate-600">
-                    {{ __('interface.loan_period') }} : {{ $pret->date_debut?->toDateString() }} → {{ $pret->date_fin?->toDateString() }}
-                </p>
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-sm lh-muted">
+                    <span>{{ __('interface.loan_period') }} : {{ $pret->date_debut?->toDateString() }} → {{ $pret->date_fin?->toDateString() }}</span>
+                    <a href="{{ route('prets.show', $pret) }}" class="lh-link text-xs">{{ __('interface.details') }} →</a>
+                </div>
             </article>
         @empty
-            <p class="rounded-lg border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">
-                {{ __('interface.no_loans') }}
-            </p>
+            <div class="lh-card border-dashed text-center">
+                <p class="text-sm lh-muted">{{ __('interface.no_loans') }}</p>
+            </div>
         @endforelse
     </section>
 
     @if ($prets->lastPage() > 1)
-        <div class="mt-6">{{ $prets->links() }}</div>
+        <nav class="mt-8 flex items-center justify-between text-sm" aria-label="Pagination">
+            <div class="lh-muted">{{ __('interface.page_of', ['current' => $prets->currentPage(), 'last' => $prets->lastPage()]) }}</div>
+            <div class="flex gap-2">
+                @if ($prets->onFirstPage())
+                    <span class="lh-btn lh-btn-secondary lh-btn-sm pointer-events-none opacity-40">&laquo;</span>
+                @else
+                    <a href="{{ $prets->previousPageUrl() }}" class="lh-btn lh-btn-secondary lh-btn-sm">&laquo;</a>
+                @endif
+
+                @if ($prets->hasMorePages())
+                    <a href="{{ $prets->nextPageUrl() }}" class="lh-btn lh-btn-secondary lh-btn-sm">&raquo;</a>
+                @else
+                    <span class="lh-btn lh-btn-secondary lh-btn-sm pointer-events-none opacity-40">&raquo;</span>
+                @endif
+            </div>
+        </nav>
     @endif
 @endsection

@@ -6,6 +6,9 @@
     <div class="auth-wrapper">
         <div class="auth-card">
             <header class="auth-header">
+                <div class="mb-4 flex justify-center">
+                    <span class="lh-brand-mark" aria-hidden="true">LH</span>
+                </div>
                 <h1>Connexion</h1>
                 <p class="auth-subtitle">Accédez à votre compte pour gérer vos publications.</p>
             </header>

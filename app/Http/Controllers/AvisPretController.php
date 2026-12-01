@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\ActionNonAutoriseeException;
 use App\Exceptions\TransitionInvalideException;
+use App\Models\AvisPret;
 use App\Models\Pret;
 use App\Services\AvisPretService;
 use Illuminate\Http\RedirectResponse;
@@ -17,6 +18,8 @@ class AvisPretController extends Controller
             'note' => ['required', 'integer', 'min:1', 'max:5'],
             'commentaire' => ['nullable', 'string', 'max:2000'],
         ]);
+
+        $this->authorize('create', [AvisPret::class, $pret]);
 
         try {
             $avis->noter($pret, $request->user(), (int) $donnees['note'], $donnees['commentaire'] ?? null);

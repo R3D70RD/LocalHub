@@ -18,6 +18,7 @@ class LoanService
 {
     public function __construct(
         private readonly NotificationService $notifications,
+        private readonly BlocageService $blocages,
     ) {}
 
     /**
@@ -30,6 +31,10 @@ class LoanService
     {
         if ((int) $outil->id_proprietaire === (int) $emprunteur->id_utilisateur) {
             throw new TransitionInvalideException('Vous ne pouvez pas emprunter votre propre outil.');
+        }
+
+        if ($outil->proprietaire !== null && $this->blocages->estBloqueEntre($emprunteur, $outil->proprietaire)) {
+            throw new ActionNonAutoriseeException('Vous ne pouvez pas emprunter le matériel de cet utilisateur.');
         }
 
         if ($outil->statut !== 'actif' || ! $outil->disponible) {
@@ -164,6 +169,7 @@ class LoanService
                 'id_outil' => $pret->id_outil,
                 'titre_outil' => $pret->outil?->titre,
                 'apercu' => mb_substr($contenu, 0, 120),
+                'lien' => route('prets.show', $pret),
             ]);
         }
 
@@ -216,7 +222,7 @@ class LoanService
     public function verifierParticipant(Pret $pret, User $utilisateur): void
     {
         if (! in_array((int) $utilisateur->id_utilisateur, [(int) $pret->id_proprietaire, (int) $pret->id_emprunteur], true)
-            && ! in_array($utilisateur->role, [User::ROLE_MANAGER, User::ROLE_MODERATEUR], true)) {
+            && $utilisateur->role !== User::ROLE_MANAGER) {
             throw new ActionNonAutoriseeException('Vous ne participez pas à ce prêt.');
         }
     }
@@ -235,7 +241,7 @@ class LoanService
             return 'emprunteur';
         }
 
-        if (in_array($acteur->role, [User::ROLE_MANAGER, User::ROLE_MODERATEUR], true)) {
+        if ($acteur->role === User::ROLE_MANAGER) {
             return 'gestionnaire';
         }
 
@@ -270,6 +276,7 @@ class LoanService
                 'id_outil' => $pret->id_outil,
                 'titre_outil' => $pret->outil?->titre,
                 'statut' => $statut->value,
+                'lien' => route('prets.show', $pret),
             ]);
         }
     }

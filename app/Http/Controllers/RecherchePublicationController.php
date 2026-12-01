@@ -20,10 +20,18 @@ class RecherchePublicationController extends Controller
             'q' => ['required', 'string', 'min:2', 'max:50'],
         ]);
 
+        // `LIKE` traite `%` et `_` comme des jokers : on les retire pour éviter
+        // qu'une saisie comme « %% » ne fasse correspondre tous les titres.
+        $terme = str_replace(['%', '_'], '', $data['q']);
+
+        if (trim($terme) === '') {
+            return response()->json(['data' => []]);
+        }
+
         $requete = Publication::query()
             ->whereNotNull('date_creation')
             ->where('statut', 'active')
-            ->where('titre', 'like', '%'.$data['q'].'%')
+            ->where('titre', 'like', '%'.$terme.'%')
             ->orderBy('titre')
             ->limit(8);
 

@@ -1,7 +1,7 @@
 # LocalHub — Feuille de route de développement et plan d'implémentation
 
 > Document vivant. À mettre à jour au fur et à mesure des phases.
-> Dernière mise à jour : **2026-11-27**
+> Dernière mise à jour : **2026-11-28**
 > Statut : **Phase 0 ✅ · Phase 1 ✅ (MVP livrable) · Phase 2 ✅ · Phase 3 ⏳**
 
 ---
@@ -191,7 +191,15 @@ Objectif : compléter les six types de fonctionnalités et ajouter les outils op
 Objectif : polir le produit jusqu'à ce qu'il soit prêt à être mis en ligne, sans élargir son périmètre géographique ni modifier la logique de la base de données.
 
 - [ ] Refonte de l'interface — animations, nouveau look and feel plus convivial et attractif ; changement de la mise en page **sans modification de la logique de la base de données**
-- [ ] Sécurité — durcissement de l'autorisation et des policies, validation des entrées, en-têtes HTTP, gestion des secrets et revue des endpoints
+- [x] Sécurité — durcissement de l'autorisation et des policies, validation des entrées, en-têtes HTTP, gestion des secrets et revue des endpoints
+  - [x] Étape 1/8 — Validation des entrées et stabilité (pagination bornée, plafond d'images combiné, `q` tronqué/jokers neutralisés, `Idempotency-Key` validée, identifiants d'API numériques)
+  - [x] Étape 2/8 — Visibilité et intégrité de la modération (`statut` respecté par tous les `show`, outils masqués bloqués, propriétaires ne pouvant plus réactiver un contenu masqué ni forcer un statut)
+  - [x] Étape 3/8 — Blocages et auto-traitement (conversations gelées, prêts/offres/messages bloqués, auto-offres refusées, inscriptions/adhésions soumises à la visibilité)
+  - [x] Étape 4/8 — Modération réservée aux admins (rôle `moderateur` retiré) et policies restantes (`Pret`, `Signalement`, `Conversation`, `Notification`, `AvisPret`, `Suivi`), visibilité ajoutée aux commentaires/réactions
+  - [x] Étape 5/8 — En-têtes HTTP de base (`SecurityHeaders`, HSTS en prod), proxies de confiance et durcissement Apache (`headers`, plus d'index de répertoire)
+  - [x] Étape 6/8 — CORS par liste blanche (`CORS_ALLOWED_ORIGINS`), cookie de session `secure` par défaut en production, limiteurs nommés (`api`, `auth`, `inscription`, `messages`, `signalements`, `notifications`, `mutations`)
+  - [x] Étape 7/8 — Secrets et configuration de production (plus de mot de passe admin par défaut, seeder sûr, `.env.production.example`, `.env.*` ignorés, URL LibreTranslate validée)
+  - [x] Étape 8/8 — Nettoyage des endpoints (méthode morte retirée, contraintes numériques, blocage de soi) et suite de régression sécurité
 - [ ] Corrections et finition — résolution des erreurs connues, nettoyage des vues historiques, accessibilité, performances perçues et cohérence visuelle
 - [ ] Mise en ligne — préparation du déploiement de production : configuration, surveillance, sauvegardes et documentation opérationnelle
 - [ ] Plan Android séparé consommant l'`/api/v1` déjà construit — Android utilise déjà l'API de lecture des publications, donc ce contrat ne peut pas changer ; le reste est modifiable
@@ -203,8 +211,8 @@ Objectif : polir le produit jusqu'à ce qu'il soit prêt à être mis en ligne, 
 
 | Suivi | Statut | Notes |
 |---|---|---|
-| Tests | [~] | 67 tests / 280 assertions couvrent les chemins critiques (fil, prêts, aide, marché, événements, rencontres, confiance, messagerie) ; la matrice exhaustive des transitions et certains tests CRUD d'endpoints restent à faire |
-| Autorisation | [~] | `PublicationPolicy`, `OutilPolicy`, `DemandeAidePolicy`, `AnnoncePolicy`, `EvenementPolicy`, `RencontrePolicy` ; rôles des prêts appliqués dans `LoanService` ; modération réservée aux gestionnaires/modérateurs (`EnsureModerateur`) |
+| Tests | [~] | 108 tests / 455 assertions couvrent les chemins critiques (fil, prêts, aide, marché, événements, rencontres, confiance, messagerie) et la suite de sécurité (`tests/Feature/Security/`) ; la matrice exhaustive des transitions et certains tests CRUD d'endpoints restent à faire |
+| Autorisation | [~] | `PublicationPolicy`, `OutilPolicy`, `DemandeAidePolicy`, `AnnoncePolicy`, `EvenementPolicy`, `RencontrePolicy`, `PretPolicy`, `SignalementPolicy`, `ConversationPolicy`, `NotificationPolicy`, `AvisPretPolicy`, `SuiviPolicy` ; rôles des prêts appliqués dans `LoanService` ; modération réservée au rôle `manager` (rôle `moderateur` retiré) avec vérification interne du service |
 | Interface bilingue | [~] | L'interface est FR/EN : les nouvelles vues (fil, aide, marché, événements, rencontres, modération, messagerie) sont traduites ; les anciennes vues auth/compte/admin contiennent encore du français codé en dur. Le contenu reste dans la langue de l'auteur, avec traduction à la demande |
 | Contrat d'API | [x] | Versionné et documenté dans `docs/api-v1.md` (fil unifié, aide, marché, événements, rencontres, confiance, messagerie, suivi) |
 | Observabilité | [ ] | Logs structurés, surveillance des requêtes et santé des files non implémentés |
@@ -213,7 +221,7 @@ Objectif : polir le produit jusqu'à ce qu'il soit prêt à être mis en ligne, 
 
 ## 9. Points suivants avant de déclarer le plan littéralement terminé
 
-1. Ajouter des policies pour les entités restantes (ou formaliser l'autorisation des prêts dans une `PretPolicy`).
+1. ~~Ajouter des policies pour les entités restantes (ou formaliser l'autorisation des prêts dans une `PretPolicy`).~~ **Fait à l'étape 4.**
 2. Traduire les vues historiques restantes (`auth/login`, `account/show`, `admin/show`, certaines parties de `register`).
 3. Migrer le panneau d'administration « Images » de l'ancien `publication.image_path` vers la table `media`.
 4. Étendre la matrice de tests : toutes les combinaisons transition/rôle et la couverture CRUD complète des endpoints `/outils`.
@@ -233,11 +241,11 @@ docker compose exec -T app php artisan schedule:list
 docker compose exec -T app php vendor/bin/pint --test
 ```
 
-Connexion de démonstration : `alex.tremblay@localhub.test` / `password` (ainsi que `sarah.gagnon@localhub.test`, etc.).
+Connexion de démonstration (développement uniquement) : `alex.tremblay@localhub.test` / `password` (ainsi que `sarah.gagnon@localhub.test`, etc.). En production, utiliser `.env.production.example` et ne jamais réutiliser ces identifiants.
 
 ---
 
-## 11. Journal des commits d'implémentation (phases 0 + 1 + 2)
+## 11. Journal des commits d'implémentation (phases 0 + 1 + 2 + 3)
 
 | Commit | Message |
 |---|---|
@@ -250,6 +258,14 @@ Connexion de démonstration : `alex.tremblay@localhub.test` / `password` (ainsi 
 | `5165f46` | `feat! : contenu dans la langue de l'auteur (retrait de lang) et traduction à la demande` |
 | `f91875f` | `feat : aide, marché, événements, rencontres, fil unifié et recherche plein texte` |
 | *(ce commit)* | `feat : confiance, messagerie privée, suivi et polygones de quartier` |
+| `1ecc09b` | `refactor : Validation des entrées et stabilité` |
+| `2cc5661` | `feat! : Visibilité et intégrité de la modération` |
+| `f08c121` | `feat : Blocages et auto-traitement` |
+| `f3a7d66` | `feat! : Modération réservée aux admins et policies restantes` |
+| `6ac3087` | `feat : En-têtes HTTP de base, proxies de confiance et durcissement Apache` |
+| `c07be28` | `feat : CORS par liste blanche, cookie sécurisé et limitation de débit` |
+| `26c28e0` | `feat : secrets et configuration de production` |
+| *(ce commit)* | `chore : nettoyage des endpoints et suite de régression sécurité` |
 
 ---
 

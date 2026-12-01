@@ -41,7 +41,7 @@ class PublicationService
                     'id_ville' => $auteur->id_ville,
                     'id_pays' => $auteur->ville?->region?->pays?->id_pays,
                     'portee' => $donnees['portee'] ?? $auteur->parametre?->portee_defaut ?? PorteeVisibilite::QUARTIER->value,
-                    'statut' => $donnees['statut'] ?? 'active',
+                    'statut' => 'active',
                     'version' => 1,
                     'date_creation' => now(),
                 ]);
@@ -67,7 +67,7 @@ class PublicationService
         try {
             return DB::transaction(function () use ($publication, $donnees, $chemins) {
                 $autorisees = Arr::only($donnees, [
-                    'titre', 'description', 'prix', 'date_heure', 'id_categorie', 'portee', 'statut',
+                    'titre', 'description', 'prix', 'date_heure', 'id_categorie', 'portee',
                 ]);
 
                 // Les champs nullables peuvent être vidés explicitement ; les
@@ -112,6 +112,7 @@ class PublicationService
             'id_publication' => $publication->id_publication,
             'titre' => $publication->titre,
             'apercu' => mb_substr($contenu, 0, 120),
+            'lien' => route('publications.show', $publication),
         ]);
 
         return $commentaire;

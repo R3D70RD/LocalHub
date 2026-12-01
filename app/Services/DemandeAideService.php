@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class DemandeAideService extends ContenuService
 {
@@ -55,7 +56,7 @@ class DemandeAideService extends ContenuService
     public function mettreAJour(DemandeAide $demande, array $donnees): DemandeAide
     {
         $autorisees = Arr::only($donnees, [
-            'titre', 'description', 'id_categorie', 'portee', 'urgent', 'date_limite', 'statut',
+            'titre', 'description', 'id_categorie', 'portee', 'urgent', 'date_limite',
         ]);
 
         $nullable = ['id_categorie', 'date_limite'];
@@ -80,6 +81,20 @@ class DemandeAideService extends ContenuService
      */
     public function proposerOffre(DemandeAide $demande, User $auteur, array $donnees): OffreAide
     {
+        if ((int) $demande->id_utilisateur === (int) $auteur->id_utilisateur) {
+            throw ValidationException::withMessages([
+                'description' => __('interface.offer_own_item'),
+            ]);
+        }
+
+        $destinataire = $demande->utilisateur;
+
+        if ($destinataire !== null && $this->blocages->estBloqueEntre($auteur, $destinataire)) {
+            throw ValidationException::withMessages([
+                'description' => __('interface.blocked_interaction'),
+            ]);
+        }
+
         $offre = OffreAide::create([
             'id_demande_aide' => $demande->id_demande_aide,
             'id_utilisateur' => $auteur->id_utilisateur,
@@ -92,13 +107,12 @@ class DemandeAideService extends ContenuService
             'statut' => 'proposee',
         ]);
 
-        $destinataire = $demande->utilisateur;
-
         if ($destinataire !== null && (int) $destinataire->id_utilisateur !== (int) $auteur->id_utilisateur) {
             $this->notifications->envoyer($destinataire, 'aide.offre', [
                 'id_demande_aide' => $demande->id_demande_aide,
                 'titre' => $demande->titre,
                 'apercu' => mb_substr($donnees['description'], 0, 120),
+                'lien' => route('demandes-aide.show', $demande),
             ]);
         }
 

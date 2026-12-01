@@ -123,7 +123,9 @@ class Phase2FeaturesTest extends TestCase
             'date_fin' => '2026-07-01T20:00',
             'timezone_id' => 'America/Toronto',
             'capacite' => 1,
-            'portee' => 'quartier',
+            // Emma habite Verdun : une portée « ville » la rend éligible, ce
+            // qui permet de tester la limite de capacité (et non la portée).
+            'portee' => 'ville',
         ])->assertRedirect();
 
         $ete = Evenement::query()->where('titre', 'Fête d’été')->firstOrFail();
@@ -173,7 +175,9 @@ class Phase2FeaturesTest extends TestCase
             'description' => 'Discussion autour du vélo.',
             'interets' => 'vélo, lecture, réparation',
             'capacite' => 1,
-            'portee' => 'quartier',
+            // Emma habite Verdun : une portée « ville » la rend éligible, ce
+            // qui permet de tester la limite de capacité (et non la portée).
+            'portee' => 'ville',
         ])->assertRedirect();
 
         $rencontre = Rencontre::firstOrFail();

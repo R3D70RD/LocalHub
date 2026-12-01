@@ -6,6 +6,7 @@ use App\Models\Notification;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class NotificationController extends Controller
 {
@@ -21,11 +22,26 @@ class NotificationController extends Controller
 
     public function lire(Notification $notification, Request $request): RedirectResponse
     {
-        $this->verifierProprietaire($notification, $request);
+        $this->authorize('view', $notification);
 
         $notification->marquerCommeLue();
 
         return back();
+    }
+
+    public function ouvrir(Notification $notification, Request $request): RedirectResponse
+    {
+        $this->authorize('view', $notification);
+
+        $notification->marquerCommeLue();
+
+        $lien = $notification->data['lien'] ?? null;
+
+        if (is_string($lien) && $lien !== '' && $this->lienInterne($lien)) {
+            return redirect()->to($lien);
+        }
+
+        return redirect()->route('notifications.index');
     }
 
     public function toutLire(Request $request): RedirectResponse
@@ -35,12 +51,15 @@ class NotificationController extends Controller
         return back()->with('status', __('interface.notifications_read'));
     }
 
-    private function verifierProprietaire(Notification $notification, Request $request): void
+    /**
+     * N'autorise que les destinations internes : jamais de redirection ouverte.
+     */
+    private function lienInterne(string $lien): bool
     {
-        abort_unless(
-            $notification->notifiable_type === $request->user()->getMorphClass()
-            && (int) $notification->notifiable_id === (int) $request->user()->id_utilisateur,
-            403,
-        );
+        if (Str::startsWith($lien, '/') && ! Str::startsWith($lien, '//')) {
+            return true;
+        }
+
+        return Str::startsWith($lien, url('/'));
     }
 }

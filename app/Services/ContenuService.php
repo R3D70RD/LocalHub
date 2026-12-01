@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Support\Pagination;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -25,7 +26,7 @@ abstract class ContenuService
     protected function paginer(Builder $requete, ?User $lecteur, array $filtres, int $parPageDefaut = 12): LengthAwarePaginator
     {
         $scope = $this->feed->normaliserScope($filtres['scope'] ?? null);
-        $parPage = max(1, min(50, (int) ($filtres['par_page'] ?? $parPageDefaut)));
+        $parPage = Pagination::parPage($filtres['par_page'] ?? null, $parPageDefaut);
 
         $this->feed->appliquerPortee($requete, $lecteur, $scope);
         $this->recherche->appliquer($requete, $filtres['q'] ?? null);

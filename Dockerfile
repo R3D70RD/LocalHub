@@ -3,7 +3,7 @@ FROM php:8.2-apache
 RUN apt-get update \
     && apt-get install -y --no-install-recommends unzip libonig-dev libicu-dev \
     && docker-php-ext-install pdo_mysql mysqli intl mbstring \
-    && a2enmod rewrite \
+    && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer

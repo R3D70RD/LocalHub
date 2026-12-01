@@ -61,7 +61,7 @@ class RencontreService extends ContenuService
     public function mettreAJour(Rencontre $rencontre, array $donnees): Rencontre
     {
         $valeurs = Arr::only($donnees, [
-            'titre', 'description', 'id_categorie', 'portee', 'lieu', 'capacite', 'statut',
+            'titre', 'description', 'id_categorie', 'portee', 'lieu', 'capacite',
         ]);
 
         if (array_key_exists('date_heure', $donnees)) {
@@ -93,6 +93,18 @@ class RencontreService extends ContenuService
 
     public function rejoindre(Rencontre $rencontre, User $utilisateur): RencontreMembre
     {
+        if (! $this->feed->peutVoirEntite($utilisateur, $rencontre)) {
+            throw ValidationException::withMessages([
+                'rencontre' => __('interface.meetup_unavailable'),
+            ]);
+        }
+
+        if ($rencontre->utilisateur !== null && $this->blocages->estBloqueEntre($utilisateur, $rencontre->utilisateur)) {
+            throw ValidationException::withMessages([
+                'rencontre' => __('interface.blocked_interaction'),
+            ]);
+        }
+
         $membre = DB::transaction(function () use ($rencontre, $utilisateur) {
             $existante = $rencontre->membres()
                 ->where('id_utilisateur', $utilisateur->id_utilisateur)
@@ -125,6 +137,7 @@ class RencontreService extends ContenuService
                 $this->notifications->envoyer($organisateur, 'rencontre.membre', [
                     'id_rencontre' => $rencontre->id_rencontre,
                     'titre' => $rencontre->titre,
+                    'lien' => route('rencontres.show', $rencontre),
                 ]);
             }
         }

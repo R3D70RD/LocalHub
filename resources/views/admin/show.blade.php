@@ -3,25 +3,36 @@
 @section('title', 'Administration')
 
 @section('content')
-    <h1 class="text-2xl font-semibold text-slate-900">Tableau de bord</h1>
-    <p class="mt-1 text-sm text-slate-500">Vue d'ensemble de la plateforme.</p>
+    <div class="mb-6">
+        <h1 class="lh-page-title">Tableau de bord</h1>
+        <p class="mt-1 text-sm lh-muted">Vue d'ensemble de la plateforme.</p>
+    </div>
 
-    <section class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+    @php
+        $couleurs = [
+            'indigo' => 'var(--lh-accent)',
+            'emerald' => 'var(--lh-secondary)',
+            'sky' => 'var(--lh-accent-text)',
+            'amber' => 'var(--lh-accent)',
+        ];
+    @endphp
+
+    <section class="grid grid-cols-2 gap-4 md:grid-cols-4">
         @foreach ([
             ['label' => 'Utilisateurs', 'value' => $stats['users'], 'color' => 'indigo'],
             ['label' => 'Publications', 'value' => $stats['publications'], 'color' => 'emerald'],
             ['label' => 'Prêts', 'value' => $stats['prets'], 'color' => 'sky'],
             ['label' => 'Images', 'value' => $stats['images'], 'color' => 'amber'],
         ] as $card)
-            <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-                <p class="text-xs uppercase tracking-wide text-slate-500">{{ $card['label'] }}</p>
-                <p class="mt-2 text-3xl font-semibold text-{{ $card['color'] }}-600">{{ $card['value'] }}</p>
+            <div class="lh-card">
+                <p class="text-xs font-semibold uppercase tracking-wider lh-faint">{{ $card['label'] }}</p>
+                <p class="lh-brand mt-2 text-3xl font-extrabold" style="color: {{ $couleurs[$card['color']] }}">{{ $card['value'] }}</p>
             </div>
         @endforeach
     </section>
 
-    <section class="mt-8 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 class="text-lg font-semibold text-slate-900">Publications par mois</h2>
+    <section class="lh-card mt-8">
+        <h2 class="lh-section-title">Publications par mois</h2>
         <div class="mt-4 h-72">
             <canvas id="publicationsChart"
                     data-labels='@json($chartLabels)'
@@ -30,55 +41,55 @@
     </section>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
-        <section class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-            <h2 class="text-lg font-semibold text-slate-900">Derniers utilisateurs</h2>
+        <section class="lh-card">
+            <h2 class="lh-section-title">Derniers utilisateurs</h2>
             <ul class="mt-3 divide-y divide-slate-100 text-sm">
                 @forelse ($derniersUtilisateurs as $u)
-                    <li class="flex items-center justify-between py-2">
+                    <li class="flex items-center justify-between gap-3 py-2.5">
                         <span class="text-slate-800">{{ $u->prenom }} {{ $u->nom }}</span>
-                        <span class="text-slate-500">{{ $u->courriel }}</span>
+                        <span class="truncate text-xs lh-muted">{{ $u->courriel }}</span>
                     </li>
                 @empty
-                    <li class="py-2 text-slate-500">Aucun utilisateur.</li>
+                    <li class="py-2.5 lh-muted">Aucun utilisateur.</li>
                 @endforelse
             </ul>
         </section>
 
-        <section class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-            <h2 class="text-lg font-semibold text-slate-900">Dernières publications</h2>
+        <section class="lh-card">
+            <h2 class="lh-section-title">Dernières publications</h2>
             <ul class="mt-3 divide-y divide-slate-100 text-sm">
                 @forelse ($dernieresPublications as $p)
-                    <li class="flex items-center justify-between py-2">
+                    <li class="flex items-center justify-between gap-3 py-2.5">
                         <a href="{{ route('publications.show', $p) }}" class="truncate text-slate-800 hover:underline">
                             {{ \Illuminate\Support\Str::limit($p->titre, 50) }}
                         </a>
-                        <span class="ml-3 shrink-0 text-slate-500">{{ $p->utilisateur?->nom }}</span>
+                        <span class="ml-3 shrink-0 text-xs lh-muted">{{ $p->utilisateur?->nom }}</span>
                     </li>
                 @empty
-                    <li class="py-2 text-slate-500">Aucune publication.</li>
+                    <li class="py-2.5 lh-muted">Aucune publication.</li>
                 @endforelse
             </ul>
         </section>
     </div>
 
-    <section class="mt-8 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 class="text-lg font-semibold text-slate-900">Images</h2>
+    <section class="lh-card mt-8">
+        <h2 class="lh-section-title">Images</h2>
         @if ($images->isEmpty())
-            <p class="mt-3 text-sm text-slate-500">Aucune image.</p>
+            <p class="mt-3 text-sm lh-muted">Aucune image.</p>
         @else
             <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
                 @foreach ($images as $image)
-                    <div class="overflow-hidden rounded-md border border-slate-200">
+                    <div class="overflow-hidden rounded-lg border border-slate-200">
                         <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->image_path) }}"
                              alt="{{ $image->titre }}"
                              class="h-32 w-full object-cover">
                         <div class="flex items-center justify-between gap-2 p-2 text-xs">
-                            <span class="truncate text-slate-600">{{ \Illuminate\Support\Str::limit($image->titre, 20) }}</span>
+                            <span class="truncate lh-muted">{{ \Illuminate\Support\Str::limit($image->titre, 20) }}</span>
                             <form method="post" action="{{ route('admin.images.destroy', $image) }}"
                                   onsubmit="return confirm('Supprimer cette image ?');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="text-rose-600 hover:underline">Suppr.</button>
+                                <button type="submit" class="lh-link text-rose-600 hover:underline">Suppr.</button>
                             </form>
                         </div>
                     </div>

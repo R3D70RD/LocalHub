@@ -56,6 +56,7 @@ class AvisPretService
                 'id_pret' => $pret->id_pret,
                 'id_outil' => $pret->id_outil,
                 'note' => $avis->note,
+                'lien' => route('prets.show', $pret),
             ]);
         }
 

@@ -19,12 +19,12 @@ class TrustMessagingTest extends TestCase
     use CreeContexteGeo;
     use RefreshDatabase;
 
-    public function test_un_signalement_est_traite_par_un_moderateur(): void
+    public function test_un_signalement_est_traite_par_un_administrateur(): void
     {
         $geo = $this->creerContexteGeo();
         $sarah = $this->utilisateurGeo('Gagnon', $geo['montreal'], $geo['plateau']);
         $alex = $this->utilisateurGeo('Tremblay', $geo['montreal'], $geo['plateau']);
-        $moderateur = User::factory()->create(['role' => User::ROLE_MODERATEUR]);
+        $administrateur = User::factory()->create(['role' => User::ROLE_MANAGER]);
 
         $publication = $this->publication($sarah, 'Publication signalée');
 
@@ -39,9 +39,9 @@ class TrustMessagingTest extends TestCase
         $this->assertSame('en_attente', $signalement->statut);
 
         $this->actingAs($alex)->get(route('moderation.index'))->assertForbidden();
-        $this->actingAs($moderateur)->get(route('moderation.index'))->assertOk()->assertSee('Contenu indésirable');
+        $this->actingAs($administrateur)->get(route('moderation.index'))->assertOk()->assertSee('Contenu indésirable');
 
-        $this->actingAs($moderateur)->post(route('moderation.traiter', $signalement), [
+        $this->actingAs($administrateur)->post(route('moderation.traiter', $signalement), [
             'action' => 'masquer',
             'note' => 'Masqué',
         ])->assertRedirect();
@@ -50,7 +50,7 @@ class TrustMessagingTest extends TestCase
         $this->assertSame('inactif', $publication->fresh()->statut);
         $this->assertDatabaseHas('moderation_action', [
             'id_signalement' => $signalement->id_signalement,
-            'id_moderateur' => $moderateur->id_utilisateur,
+            'id_moderateur' => $administrateur->id_utilisateur,
             'action' => 'masquer',
         ]);
     }

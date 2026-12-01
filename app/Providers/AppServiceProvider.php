@@ -6,6 +6,9 @@ use App\Services\Traduction\Traducteur;
 use App\Services\Traduction\TraducteurFactice;
 use App\Services\Traduction\TraducteurLibreTranslate;
 use App\Services\Traduction\TraducteurOff;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
                 'libretranslate' => new TraducteurLibreTranslate(
                     config('traduction.libretranslate.url'),
                     config('traduction.libretranslate.api_key'),
+                    config('traduction.libretranslate.allowed_hosts', []),
                 ),
                 default => new TraducteurOff,
             };
@@ -32,6 +36,26 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Limite générale de l'API : protège aussi les routes publiques en
+        // lecture. Les limites plus strictes ci-dessous s'ajoutent aux routes
+        // sensibles (après `auth`, donc la clé peut être l'utilisateur).
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
+
+        RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(6)->by($request->ip()));
+
+        RateLimiter::for('inscription', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+
+        RateLimiter::for('messages', fn (Request $request) => Limit::perMinute(30)->by($this->cle($request)));
+
+        RateLimiter::for('signalements', fn (Request $request) => Limit::perMinute(10)->by($this->cle($request)));
+
+        RateLimiter::for('notifications', fn (Request $request) => Limit::perMinute(60)->by($this->cle($request)));
+
+        RateLimiter::for('mutations', fn (Request $request) => Limit::perMinute(60)->by($this->cle($request)));
+    }
+
+    private function cle(Request $request): string
+    {
+        return (string) ($request->user()?->id_utilisateur ?? $request->ip());
     }
 }

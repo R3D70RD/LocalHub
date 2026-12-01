@@ -24,7 +24,7 @@ use App\Http\Controllers\Api\RencontreController;
 use App\Http\Controllers\Api\RencontreMembreController;
 use App\Http\Controllers\Api\SignalementController;
 use App\Http\Controllers\Api\SuiviController;
-use App\Http\Middleware\EnsureModerateur;
+use App\Http\Middleware\EnsureManager;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => response()->json([
@@ -34,93 +34,115 @@ Route::get('/health', fn () => response()->json([
 ]));
 
 Route::post('/auth/token', [AuthController::class, 'store'])
-    ->middleware('throttle:6,1');
+    ->middleware('throttle:auth');
 
 // Lecture publique du fil et des entités.
 Route::get('/fil', [FilController::class, 'index']);
 Route::get('/publications', [PublicationController::class, 'index']);
-Route::get('/publications/{publication}', [PublicationController::class, 'show']);
+Route::get('/publications/{publication}', [PublicationController::class, 'show'])->whereNumber('publication');
 Route::get('/outils', [OutilController::class, 'index']);
-Route::get('/outils/{outil}', [OutilController::class, 'show']);
+Route::get('/outils/{outil}', [OutilController::class, 'show'])->whereNumber('outil');
 Route::get('/demandes-aide', [DemandeAideController::class, 'index']);
-Route::get('/demandes-aide/{demande}', [DemandeAideController::class, 'show']);
+Route::get('/demandes-aide/{demande}', [DemandeAideController::class, 'show'])->whereNumber('demande');
 Route::get('/annonces', [AnnonceController::class, 'index']);
-Route::get('/annonces/{annonce}', [AnnonceController::class, 'show']);
+Route::get('/annonces/{annonce}', [AnnonceController::class, 'show'])->whereNumber('annonce');
 Route::get('/evenements', [EvenementController::class, 'index']);
-Route::get('/evenements/{evenement}', [EvenementController::class, 'show']);
+Route::get('/evenements/{evenement}', [EvenementController::class, 'show'])->whereNumber('evenement');
 Route::get('/rencontres', [RencontreController::class, 'index']);
-Route::get('/rencontres/{rencontre}', [RencontreController::class, 'show']);
+Route::get('/rencontres/{rencontre}', [RencontreController::class, 'show'])->whereNumber('rencontre');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/auth/logout', [AuthController::class, 'destroy']);
 
     Route::post('/publications', [PublicationController::class, 'store']);
-    Route::match(['put', 'patch'], '/publications/{publication}', [PublicationController::class, 'update']);
-    Route::delete('/publications/{publication}', [PublicationController::class, 'destroy']);
+    Route::match(['put', 'patch'], '/publications/{publication}', [PublicationController::class, 'update'])->whereNumber('publication');
+    Route::delete('/publications/{publication}', [PublicationController::class, 'destroy'])->whereNumber('publication');
 
-    Route::post('/publications/{publication}/commentaires', [CommentaireController::class, 'store']);
-    Route::post('/publications/{publication}/reactions', [ReactionController::class, 'toggle']);
+    Route::post('/publications/{publication}/commentaires', [CommentaireController::class, 'store'])
+        ->middleware('throttle:messages')->whereNumber('publication');
+    Route::post('/publications/{publication}/reactions', [ReactionController::class, 'toggle'])
+        ->middleware('throttle:messages')->whereNumber('publication');
 
-    Route::delete('/medias/{media}', [MediaController::class, 'destroy']);
+    Route::delete('/medias/{media}', [MediaController::class, 'destroy'])->whereNumber('media');
 
     Route::post('/outils', [OutilController::class, 'store']);
-    Route::match(['put', 'patch'], '/outils/{outil}', [OutilController::class, 'update']);
-    Route::delete('/outils/{outil}', [OutilController::class, 'destroy']);
+    Route::match(['put', 'patch'], '/outils/{outil}', [OutilController::class, 'update'])->whereNumber('outil');
+    Route::delete('/outils/{outil}', [OutilController::class, 'destroy'])->whereNumber('outil');
 
     Route::get('/prets', [PretController::class, 'index']);
-    Route::post('/outils/{outil}/prets', [PretController::class, 'store']);
-    Route::get('/prets/{pret}', [PretController::class, 'show']);
-    Route::post('/prets/{pret}/transition', [PretController::class, 'transition']);
-    Route::get('/prets/{pret}/messages', [PretController::class, 'messages']);
-    Route::post('/prets/{pret}/messages', [PretController::class, 'storeMessage']);
+    Route::post('/outils/{outil}/prets', [PretController::class, 'store'])->whereNumber('outil');
+    Route::get('/prets/{pret}', [PretController::class, 'show'])->whereNumber('pret');
+    Route::post('/prets/{pret}/transition', [PretController::class, 'transition'])
+        ->middleware('throttle:mutations')->whereNumber('pret');
+    Route::get('/prets/{pret}/messages', [PretController::class, 'messages'])->whereNumber('pret');
+    Route::post('/prets/{pret}/messages', [PretController::class, 'storeMessage'])
+        ->middleware('throttle:messages')->whereNumber('pret');
 
     // Demandes d'aide
     Route::post('/demandes-aide', [DemandeAideController::class, 'store']);
-    Route::match(['put', 'patch'], '/demandes-aide/{demande}', [DemandeAideController::class, 'update']);
-    Route::delete('/demandes-aide/{demande}', [DemandeAideController::class, 'destroy']);
-    Route::post('/demandes-aide/{demande}/offres', [OffreAideController::class, 'store']);
+    Route::match(['put', 'patch'], '/demandes-aide/{demande}', [DemandeAideController::class, 'update'])->whereNumber('demande');
+    Route::delete('/demandes-aide/{demande}', [DemandeAideController::class, 'destroy'])->whereNumber('demande');
+    Route::post('/demandes-aide/{demande}/offres', [OffreAideController::class, 'store'])
+        ->middleware('throttle:mutations')->whereNumber('demande');
 
     // Marché
     Route::post('/annonces', [AnnonceController::class, 'store']);
-    Route::match(['put', 'patch'], '/annonces/{annonce}', [AnnonceController::class, 'update']);
-    Route::delete('/annonces/{annonce}', [AnnonceController::class, 'destroy']);
-    Route::post('/annonces/{annonce}/offres', [OffreAnnonceController::class, 'store']);
-    Route::post('/annonces/{annonce}/messages', [AnnonceMessageController::class, 'store']);
+    Route::match(['put', 'patch'], '/annonces/{annonce}', [AnnonceController::class, 'update'])->whereNumber('annonce');
+    Route::delete('/annonces/{annonce}', [AnnonceController::class, 'destroy'])->whereNumber('annonce');
+    Route::post('/annonces/{annonce}/offres', [OffreAnnonceController::class, 'store'])
+        ->middleware('throttle:mutations')->whereNumber('annonce');
+    Route::post('/annonces/{annonce}/messages', [AnnonceMessageController::class, 'store'])
+        ->middleware('throttle:messages')->whereNumber('annonce');
 
     // Événements
     Route::post('/evenements', [EvenementController::class, 'store']);
-    Route::match(['put', 'patch'], '/evenements/{evenement}', [EvenementController::class, 'update']);
-    Route::delete('/evenements/{evenement}', [EvenementController::class, 'destroy']);
-    Route::post('/evenements/{evenement}/inscriptions', [InscriptionEvenementController::class, 'store']);
-    Route::delete('/evenements/{evenement}/inscriptions', [InscriptionEvenementController::class, 'destroy']);
+    Route::match(['put', 'patch'], '/evenements/{evenement}', [EvenementController::class, 'update'])->whereNumber('evenement');
+    Route::delete('/evenements/{evenement}', [EvenementController::class, 'destroy'])->whereNumber('evenement');
+    Route::post('/evenements/{evenement}/inscriptions', [InscriptionEvenementController::class, 'store'])
+        ->middleware('throttle:mutations')->whereNumber('evenement');
+    Route::delete('/evenements/{evenement}/inscriptions', [InscriptionEvenementController::class, 'destroy'])
+        ->middleware('throttle:mutations')->whereNumber('evenement');
 
     // Rencontres
     Route::post('/rencontres', [RencontreController::class, 'store']);
-    Route::match(['put', 'patch'], '/rencontres/{rencontre}', [RencontreController::class, 'update']);
-    Route::delete('/rencontres/{rencontre}', [RencontreController::class, 'destroy']);
-    Route::post('/rencontres/{rencontre}/membres', [RencontreMembreController::class, 'store']);
-    Route::delete('/rencontres/{rencontre}/membres', [RencontreMembreController::class, 'destroy']);
+    Route::match(['put', 'patch'], '/rencontres/{rencontre}', [RencontreController::class, 'update'])->whereNumber('rencontre');
+    Route::delete('/rencontres/{rencontre}', [RencontreController::class, 'destroy'])->whereNumber('rencontre');
+    Route::post('/rencontres/{rencontre}/membres', [RencontreMembreController::class, 'store'])
+        ->middleware('throttle:mutations')->whereNumber('rencontre');
+    Route::delete('/rencontres/{rencontre}/membres', [RencontreMembreController::class, 'destroy'])
+        ->middleware('throttle:mutations')->whereNumber('rencontre');
 
     // Confiance / sécurité
-    Route::post('/signalements', [SignalementController::class, 'store']);
-    Route::get('/moderation', [ModerationController::class, 'index'])->middleware(EnsureModerateur::class);
-    Route::post('/moderation/{signalement}/traiter', [ModerationController::class, 'traiter'])->middleware(EnsureModerateur::class);
-    Route::post('/utilisateurs/{utilisateur}/bloquer', [BlocageController::class, 'store']);
-    Route::delete('/utilisateurs/{utilisateur}/bloquer', [BlocageController::class, 'destroy']);
-    Route::post('/prets/{pret}/avis', [AvisPretController::class, 'store']);
+    Route::post('/signalements', [SignalementController::class, 'store'])
+        ->middleware('throttle:signalements');
+    Route::get('/moderation', [ModerationController::class, 'index'])->middleware(EnsureManager::class);
+    Route::post('/moderation/{signalement}/traiter', [ModerationController::class, 'traiter'])
+        ->middleware([EnsureManager::class, 'throttle:mutations'])->whereNumber('signalement');
+    Route::post('/utilisateurs/{utilisateur}/bloquer', [BlocageController::class, 'store'])
+        ->middleware('throttle:mutations')->whereNumber('utilisateur');
+    Route::delete('/utilisateurs/{utilisateur}/bloquer', [BlocageController::class, 'destroy'])
+        ->middleware('throttle:mutations')->whereNumber('utilisateur');
+    Route::post('/prets/{pret}/avis', [AvisPretController::class, 'store'])
+        ->middleware('throttle:mutations')->whereNumber('pret');
 
     // Messagerie privée
     Route::get('/messages', [ConversationController::class, 'index']);
-    Route::post('/messages', [ConversationController::class, 'demarrer']);
-    Route::get('/messages/{conversation}', [ConversationController::class, 'show']);
-    Route::post('/messages/{conversation}', [ConversationController::class, 'store']);
+    Route::post('/messages', [ConversationController::class, 'demarrer'])
+        ->middleware('throttle:messages');
+    Route::get('/messages/{conversation}', [ConversationController::class, 'show'])->whereNumber('conversation');
+    Route::post('/messages/{conversation}', [ConversationController::class, 'store'])
+        ->middleware('throttle:messages')->whereNumber('conversation');
 
     // Suivi de publication
-    Route::post('/publications/{publication}/suivre', [SuiviController::class, 'store']);
-    Route::delete('/publications/{publication}/suivre', [SuiviController::class, 'destroy']);
+    Route::post('/publications/{publication}/suivre', [SuiviController::class, 'store'])
+        ->middleware('throttle:mutations')->whereNumber('publication');
+    Route::delete('/publications/{publication}/suivre', [SuiviController::class, 'destroy'])
+        ->middleware('throttle:mutations')->whereNumber('publication');
 
     Route::get('/notifications', [NotificationController::class, 'index']);
-    Route::post('/notifications/read-all', [NotificationController::class, 'toutLire']);
-    Route::post('/notifications/{notification}/read', [NotificationController::class, 'lire']);
+    Route::post('/notifications/read-all', [NotificationController::class, 'toutLire'])
+        ->middleware('throttle:notifications');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'lire'])
+        ->middleware('throttle:notifications')->whereNumber('notification');
 });

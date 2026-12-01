@@ -13,6 +13,8 @@ class ModerationController extends Controller
 {
     public function index(SignalementService $signalements): View
     {
+        $this->authorize('viewAny', Signalement::class);
+
         return view('moderation.index', [
             'signalements' => $signalements->file(20),
         ]);
@@ -20,6 +22,8 @@ class ModerationController extends Controller
 
     public function traiter(Request $request, Signalement $signalement, SignalementService $signalements): RedirectResponse
     {
+        $this->authorize('update', $signalement);
+
         $donnees = $request->validate([
             'action' => ['required', Rule::in(['rejeter', 'masquer', 'avertir', 'supprimer'])],
             'note' => ['nullable', 'string', 'max:2000'],

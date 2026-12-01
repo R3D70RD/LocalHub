@@ -14,11 +14,17 @@ use Illuminate\Database\Eloquent\Builder;
 class RechercheService
 {
     /**
+     * Longueur maximale acceptée pour un terme de recherche. Une valeur plus
+     * longue est tronquée afin de borner le travail demandé à la base.
+     */
+    public const LONGUEUR_MAX = 50;
+
+    /**
      * @param  array<int, string>  $colonnes
      */
     public function appliquer(Builder $requete, ?string $terme, array $colonnes = ['titre', 'description']): Builder
     {
-        $terme = trim((string) $terme);
+        $terme = $this->normaliserTerme($terme);
 
         if ($terme === '') {
             return $requete;
@@ -33,6 +39,14 @@ class RechercheService
             );
         }
 
+        // Sous SQLite, `LIKE` interprète `%` et `_` comme des jokers. On les
+        // retire pour qu'une saisie comme « %% » ne corresponde pas à tout.
+        $terme = str_replace(['%', '_'], '', $terme);
+
+        if ($terme === '') {
+            return $requete->whereRaw('1 = 0');
+        }
+
         $motif = '%'.$terme.'%';
 
         return $requete->where(function (Builder $q) use ($colonnes, $motif) {
@@ -40,5 +54,10 @@ class RechercheService
                 $q->orWhere($colonne, 'like', $motif);
             }
         });
+    }
+
+    public function normaliserTerme(?string $terme): string
+    {
+        return mb_substr(trim((string) $terme), 0, self::LONGUEUR_MAX);
     }
 }

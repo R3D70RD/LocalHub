@@ -3,22 +3,25 @@
 @section('title', $publication->titre)
 
 @section('content')
-    <article class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+    <article class="lh-card lh-fade-up">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
-                <h1 class="text-2xl font-semibold text-slate-900">{{ $publication->titre }}</h1>
-                <p class="mt-1 text-sm text-slate-500">
-                    {{ __('interface.by_author', ['name' => trim(($publication->utilisateur?->prenom ?? '').' '.($publication->utilisateur?->nom ?? ''))]) }}
+                <h1 class="lh-page-title">{{ $publication->titre }}</h1>
+                <p class="mt-1 text-sm lh-muted">
+                    {{ __('interface.by_author', ['name' => '']) }}
+                    @if ($publication->utilisateur)
+                        <a href="{{ route('utilisateurs.show', $publication->utilisateur) }}" class="font-medium text-slate-700 hover:underline">{{ $publication->utilisateur->nomComplet() }}</a>
+                    @endif
                     @if ($publication->date_creation)
                         · {{ $publication->date_creation->diffForHumans() }}
                     @endif
                 </p>
                 <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                    <span class="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600">
+                    <span class="lh-chip">
                         {{ __('interface.scope_'.$publication->portee->value) }}
                     </span>
                     @if ($publication->category)
-                        <span class="rounded-full bg-indigo-50 px-2.5 py-1 font-medium text-indigo-700">
+                        <span class="lh-chip lh-chip-accent">
                             {{ $publication->category->nom }}
                         </span>
                     @endif
@@ -29,7 +32,7 @@
                 <div class="flex items-center gap-2">
                     @can('update', $publication)
                         <a href="{{ route('publications.edit', $publication) }}"
-                           class="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100">
+                           class="lh-btn lh-btn-secondary lh-btn-sm">
                             {{ __('interface.edit') }}
                         </a>
                     @endcan
@@ -39,7 +42,7 @@
                             @csrf
                             @method('DELETE')
                             <button type="submit"
-                                    class="rounded-md bg-rose-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-rose-500">
+                                    class="lh-btn lh-btn-danger lh-btn-sm">
                                 {{ __('interface.delete') }}
                             </button>
                         </form>
@@ -53,7 +56,7 @@
                 @foreach ($publication->medias as $media)
                     <div class="relative">
                         <img src="{{ $media->url() }}" alt="{{ $publication->titre }}"
-                             class="max-h-96 w-full rounded-md object-cover">
+                             class="max-h-96 w-full rounded-lg object-cover">
                         @can('update', $publication)
                             <form method="post" action="{{ route('medias.destroy', $media) }}"
                                   class="absolute right-2 top-2"
@@ -61,7 +64,7 @@
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit"
-                                        class="rounded-md bg-white/90 px-2 py-1 text-xs font-medium text-rose-600 shadow hover:bg-white">
+                                        class="lh-btn lh-btn-secondary lh-btn-sm shadow">
                                     {{ __('interface.delete_image') }}
                                 </button>
                             </form>
@@ -83,14 +86,14 @@
                         @csrf
                         <input type="hidden" name="type" value="{{ $type }}">
                         <button type="submit"
-                                class="rounded-full border px-3 py-1.5 text-sm {{ $actif ? 'border-indigo-300 bg-indigo-50 text-indigo-700' : 'border-slate-300 text-slate-600 hover:bg-slate-100' }}">
+                                class="lh-chip px-3 py-1.5 text-sm {{ $actif ? 'lh-chip-accent' : '' }}">
                             {{ $emoji }} {{ __('interface.reaction_'.$type) }}
                             <span class="ml-1 font-semibold">{{ $compteursReactions[$type] ?? 0 }}</span>
                         </button>
                     </form>
                 @endforeach
             @else
-                <span class="text-sm text-slate-500">👍 {{ $publication->reactions->count() }}</span>
+                <span class="lh-chip">👍 {{ $publication->reactions->count() }}</span>
             @endauth
         </div>
 
@@ -100,12 +103,12 @@
                     <form method="post" action="{{ route('publications.ne-plus-suivre', $publication) }}">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="rounded-md border border-slate-300 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100">{{ __('interface.unfollow') }}</button>
+                        <button type="submit" class="lh-btn lh-btn-secondary lh-btn-sm">{{ __('interface.unfollow') }}</button>
                     </form>
                 @else
                     <form method="post" action="{{ route('publications.suivre', $publication) }}">
                         @csrf
-                        <button type="submit" class="rounded-md border border-slate-300 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100">{{ __('interface.follow') }}</button>
+                        <button type="submit" class="lh-btn lh-btn-secondary lh-btn-sm">{{ __('interface.follow') }}</button>
                     </form>
                 @endif
 
@@ -114,12 +117,12 @@
                         <form method="post" action="{{ route('blocages.destroy', $publication->utilisateur) }}">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="rounded-md border border-slate-300 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100">{{ __('interface.unblock_user') }}</button>
+                            <button type="submit" class="lh-btn lh-btn-secondary lh-btn-sm">{{ __('interface.unblock_user') }}</button>
                         </form>
                     @else
                         <form method="post" action="{{ route('blocages.store', $publication->utilisateur) }}">
                             @csrf
-                            <button type="submit" class="rounded-md border border-slate-300 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100">{{ __('interface.block_user') }}</button>
+                            <button type="submit" class="lh-btn lh-btn-secondary lh-btn-sm">{{ __('interface.block_user') }}</button>
                         </form>
                     @endif
                 @endif
@@ -131,36 +134,41 @@
                     @csrf
                     <input type="hidden" name="cible_type" value="publication">
                     <input type="hidden" name="cible_id" value="{{ $publication->id_publication }}">
-                    <select name="motif" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm">
+                    <select name="motif" class="lh-input">
                         <option value="spam">{{ __('interface.report_reason_spam') }}</option>
                         <option value="harcelement">{{ __('interface.report_reason_harcelement') }}</option>
                         <option value="contenu_illegal">{{ __('interface.report_reason_contenu_illegal') }}</option>
                         <option value="autre">{{ __('interface.report_reason_autre') }}</option>
                     </select>
                     <textarea name="description" rows="2" placeholder="{{ __('interface.report_details') }}"
-                              class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm"></textarea>
+                              class="lh-input"></textarea>
                     @error('motif') <p class="text-sm text-rose-600">{{ $message }}</p> @enderror
-                    <button type="submit" class="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">{{ __('interface.send_report') }}</button>
+                    <button type="submit" class="lh-btn">{{ __('interface.send_report') }}</button>
                 </form>
             </details>
         @endauth
     </article>
 
-    <section class="mt-8 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 class="text-lg font-semibold text-slate-900">
+    <section class="mt-8 lh-card">
+        <h2 class="lh-section-title">
             {{ __('interface.comments') }} ({{ $publication->commentaires->count() }})
         </h2>
 
         <div class="mt-4 space-y-3">
             @forelse ($publication->commentaires as $commentaire)
-                <div class="rounded-md border border-slate-100 bg-slate-50 p-3">
-                    <p class="text-sm font-medium text-slate-800">
-                        {{ trim(($commentaire->utilisateur?->prenom ?? '').' '.($commentaire->utilisateur?->nom ?? '')) }}
-                        <span class="ml-2 text-xs font-normal text-slate-400">
-                            {{ $commentaire->created_at?->diffForHumans() }}
-                        </span>
-                    </p>
-                    <p class="mt-1 whitespace-pre-line text-sm text-slate-700">{{ $commentaire->contenu }}</p>
+                <div class="lh-subtle flex gap-3 p-3">
+                    @include('partials.avatar', ['utilisateur' => $commentaire->utilisateur])
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-medium text-slate-800">
+                            @if ($commentaire->utilisateur)
+                                <a href="{{ route('utilisateurs.show', $commentaire->utilisateur) }}" class="hover:underline">{{ $commentaire->utilisateur->nomComplet() }}</a>
+                            @endif
+                            <span class="ml-2 text-xs font-normal lh-faint">
+                                {{ $commentaire->created_at?->diffForHumans() }}
+                            </span>
+                        </p>
+                        <p class="mt-1 whitespace-pre-line text-sm text-slate-700">{{ $commentaire->contenu }}</p>
+                    </div>
                 </div>
             @empty
                 <p class="text-sm text-slate-500">{{ __('interface.no_comments') }}</p>
@@ -174,11 +182,11 @@
                     <label for="contenu" class="sr-only">{{ __('interface.comment_placeholder') }}</label>
                     <textarea id="contenu" name="contenu" rows="3" required maxlength="2000"
                               placeholder="{{ __('interface.comment_placeholder') }}"
-                              class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">{{ old('contenu') }}</textarea>
+                              class="lh-input">{{ old('contenu') }}</textarea>
                     @error('contenu') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <button type="submit"
-                        class="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">
+                        class="lh-btn">
                     {{ __('interface.send_comment') }}
                 </button>
             </form>
@@ -186,7 +194,7 @@
     </section>
 
     <div class="mt-6">
-        <a href="{{ route('publications.index') }}" class="text-sm text-slate-600 hover:text-slate-900 hover:underline">
+        <a href="{{ route('publications.index') }}" class="lh-link text-sm">
             &larr; {{ __('interface.back') }}
         </a>
     </div>

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -26,8 +27,6 @@ class User extends Authenticatable
     public const ROLE_MEMBER = 'member';
 
     public const ROLE_MANAGER = 'manager';
-
-    public const ROLE_MODERATEUR = 'moderateur';
 
     protected $fillable = [
         'nom',
@@ -155,5 +154,30 @@ class User extends Authenticatable
     public function unreadNotifications(): MorphMany
     {
         return $this->notifications()->whereNull('lu_at');
+    }
+
+    public function nomComplet(): string
+    {
+        $nom = trim(($this->prenom ?? '').' '.($this->nom ?? ''));
+
+        return $nom !== '' ? $nom : ($this->courriel ?? '');
+    }
+
+    public function avatarUrl(): ?string
+    {
+        if (! $this->avatar_path) {
+            return null;
+        }
+
+        return Storage::disk('public')->url($this->avatar_path);
+    }
+
+    public function initiales(): string
+    {
+        $prenom = mb_substr(trim((string) $this->prenom), 0, 1);
+        $nom = mb_substr(trim((string) $this->nom), 0, 1);
+        $initiales = mb_strtoupper($prenom.$nom);
+
+        return $initiales !== '' ? $initiales : '?';
     }
 }

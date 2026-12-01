@@ -3,7 +3,7 @@
 return [
     // Navigation
     'app_name' => 'LocalHub',
-    'nav_publications' => 'Publications',
+    'nav_publications' => 'Fil',
     'nav_tools' => 'Outils',
     'nav_account' => 'Mon compte',
     'nav_admin' => 'Administration',
@@ -12,6 +12,8 @@ return [
     'nav_logout' => 'Se déconnecter',
     'language' => 'Langue',
     'apply' => 'Appliquer',
+    'tagline' => 'Plateforme de quartier',
+    'navigation' => 'Navigation',
 
     // Feed
     'publication' => 'Publications publiées',
@@ -20,7 +22,7 @@ return [
     'publications_intro_guest' => 'Découvrez les publications à l’échelle du pays. Connectez-vous pour voir celles de votre ville et de votre quartier.',
     'guest_country_only' => 'Vous n’êtes pas connecté : seules les publications à l’échelle du pays sont affichées. Connectez-vous pour voir les publications de votre ville et de votre quartier.',
     'new_publication' => 'Nouvelle publication',
-    'search' => 'Rechercher une publication',
+    'search' => 'Recherche',
     'search_placeholder' => 'Titre ou description…',
     'searching' => 'Recherche en cours...',
     'no_results' => 'Aucun résultat.',
@@ -49,6 +51,7 @@ return [
     'inactive' => 'Inactive',
     'image' => 'Image',
     'images' => 'Images (max. 6)',
+    'images_max' => 'Vous ne pouvez pas téléverser plus de :max images.',
     'existing_images' => 'Images existantes',
     'delete_image' => 'Supprimer l’image',
     'save' => 'Enregistrer',
@@ -252,6 +255,7 @@ return [
     'send_report' => 'Envoyer le signalement',
     'report_sent' => 'Signalement envoyé à la modération.',
     'report_handled' => 'Signalement traité.',
+    'report_already_handled' => 'Ce signalement a déjà été traité.',
     'moderation_action_rejeter' => 'Rejeter',
     'moderation_action_masquer' => 'Masquer',
     'moderation_action_avertir' => 'Avertir',
@@ -286,4 +290,80 @@ return [
     'no_conversations' => 'Aucune conversation.',
     'conversation_with' => 'Conversation avec :name',
     'conversation_self' => 'Vous ne pouvez pas vous envoyer un message à vous-même.',
+
+    // Interactions
+    'blocked_interaction' => 'Vous ne pouvez pas interagir avec cet utilisateur.',
+    'conversation_blocked' => 'Vous ne pouvez pas échanger avec cet utilisateur.',
+    'offer_own_item' => 'Vous ne pouvez pas offrir sur votre propre publication.',
+    'event_unavailable' => 'Cet événement n’est plus disponible.',
+    'meetup_unavailable' => 'Cette rencontre n’est plus disponible.',
+
+    // Thème
+    'theme_switch_to_dark' => 'Activer le thème sombre',
+    'theme_switch_to_light' => 'Activer le thème clair',
+
+    // Menu de compte
+    'view_my_profile' => 'Voir mon profil',
+    'close' => 'Fermer',
+    'auth_required_title' => 'Connexion requise',
+    'auth_required_message' => 'Vous devez être connecté pour accéder à cette page. Connectez-vous ou créez un compte pour continuer.',
+
+    // Profil et compte
+    'edit_profile' => 'Modifier mon profil',
+    'profile_picture' => 'Photo de profil',
+    'profile_picture_hint' => 'JPG, PNG ou WebP — 4 Mo maximum.',
+    'remove_profile_picture' => 'Supprimer la photo',
+    'bio' => 'Bio',
+    'bio_placeholder' => 'Parlez de vous en quelques mots…',
+    'profile_updated' => 'Profil mis à jour.',
+    'my_location' => 'Ma localisation',
+    'location_hint' => 'Changez de ville ou de quartier à tout moment.',
+    'city' => 'Ville',
+    'neighbourhood' => 'Quartier',
+    'city_only' => 'Ville seulement',
+    'quartier_invalide' => 'Ce quartier n’appartient pas à la ville choisie.',
+    'location_updated' => 'Localisation mise à jour.',
+
+    // Paramètres du compte
+    'account_settings' => 'Paramètres du compte',
+    'account_settings_intro' => 'Gérez vos blocages, votre mot de passe et la suppression de votre compte.',
+    'change_password' => 'Changer le mot de passe',
+    'current_password' => 'Mot de passe actuel',
+    'new_password' => 'Nouveau mot de passe',
+    'confirm_password' => 'Confirmer le nouveau mot de passe',
+    'update_password' => 'Mettre à jour le mot de passe',
+    'delete_account' => 'Supprimer mon compte',
+    'delete_account_hint' => 'Cette action est définitive et supprimera toutes vos données.',
+    'confirm_delete_account' => 'Supprimer définitivement votre compte ?',
+    'password' => 'Mot de passe',
+
+    // Messagerie
+    'message_deleted' => 'Ce message a été supprimé.',
+    'confirm_delete_message' => 'Supprimer ce message ?',
+
+    // Date et heure
+    'time_hint' => 'Choisissez la date et l’heure, ou utilisez un raccourci.',
+    'quick_today' => 'Aujourd’hui',
+    'quick_tomorrow' => 'Demain',
+    'quick_next_week' => 'Dans une semaine',
+
+    // À propos
+    'nav_about' => 'À propos',
+    'about' => 'À propos',
+    'about_title' => 'À propos de LocalHub',
+    'about_intro' => 'LocalHub rapproche les voisins d’un même quartier : partagez des nouvelles, prêtez un outil, demandez un coup de main, échangez sur le marché ou organisez une rencontre.',
+    'about_mission_title' => 'Notre mission',
+    'about_mission' => 'Créer des liens de confiance à l’échelle du quartier. Chaque publication, chaque prêt et chaque événement reste proche de chez vous, dans la langue de son auteur.',
+    'about_features_title' => 'Ce que vous pouvez faire',
+    'about_feature_feed' => 'Suivre le fil du quartier et réagir aux publications.',
+    'about_feature_tools' => 'Emprunter un outil à un voisin ou prêter le vôtre.',
+    'about_feature_help' => 'Demander de l’aide ou proposer la vôtre.',
+    'about_feature_market' => 'Vendre, donner ou rechercher des objets entre voisins.',
+    'about_feature_events' => 'Découvrir et organiser des activités locales.',
+    'about_feature_meetups' => 'Rencontrer des voisins autour d’intérêts communs.',
+    'about_values_title' => 'Nos valeurs',
+    'about_values' => 'Proximité, confiance et respect. LocalHub reste volontairement local : pas d’expansion internationale tant que la communauté canadienne n’est pas bien servie.',
+
+    // API
+    'idempotency_key_invalid' => 'La clé d’idempotence est invalide (255 caractères alphanumériques au maximum).',
 ];

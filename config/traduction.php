@@ -22,6 +22,12 @@ return [
     'libretranslate' => [
         'url' => env('LIBRETRANSLATE_URL'),
         'api_key' => env('LIBRETRANSLATE_API_KEY'),
+        // Liste blanche optionnelle d'hôtes (séparés par des virgules). Si elle
+        // est vide, seule l'URL configurée (http/https) est acceptée.
+        'allowed_hosts' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('LIBRETRANSLATE_ALLOWED_HOSTS', '')),
+        ))),
     ],
 
 ];

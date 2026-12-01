@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\EnregistrerOutilRequest;
 use App\Http\Resources\OutilResource;
 use App\Models\Outil;
+use App\Services\FeedService;
 use App\Services\OutilService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,7 +15,10 @@ use Illuminate\Support\Facades\Auth;
 
 class OutilController extends Controller
 {
-    public function __construct(private readonly OutilService $outils) {}
+    public function __construct(
+        private readonly OutilService $outils,
+        private readonly FeedService $feed,
+    ) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -27,8 +31,10 @@ class OutilController extends Controller
         return OutilResource::collection($outils);
     }
 
-    public function show(Outil $outil): OutilResource
+    public function show(Request $request, Outil $outil): OutilResource
     {
+        abort_unless($this->feed->peutVoirEntite(Auth::guard('sanctum')->user(), $outil), 404);
+
         $outil->load(['proprietaire', 'categorie', 'medias']);
 
         return new OutilResource($outil);

@@ -21,6 +21,8 @@ class BlocageController extends Controller
 
     public function destroy(Request $request, User $utilisateur, BlocageService $blocages): JsonResponse
     {
+        abort_if((int) $request->user()->id_utilisateur === (int) $utilisateur->id_utilisateur, 422);
+
         $blocages->debloquer($request->user(), $utilisateur);
 
         return response()->json(null, 204);

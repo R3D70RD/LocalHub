@@ -1,7 +1,7 @@
 @php
     use App\Models\Category;
 
-    $inputClass = 'w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-slate-500 focus:outline-none focus:ring-1 focus:ring-slate-500';
+    $inputClass = 'lh-input';
     $labelClass = 'mb-1 block text-sm font-medium text-slate-700';
     $errorClass = 'mt-1 text-sm text-rose-600';
 
@@ -67,6 +67,21 @@
             @error('date_fin') <p class="{{ $errorClass }}">{{ $message }}</p> @enderror
         </div>
 
+        <div class="sm:col-span-2">
+            <p class="text-xs text-slate-500">{{ __('interface.time_hint') }}</p>
+            <div class="mt-2 flex flex-wrap gap-2">
+                <button type="button" class="lh-btn lh-btn-secondary lh-btn-sm" data-date-preset="0">
+                    {{ __('interface.quick_today') }}
+                </button>
+                <button type="button" class="lh-btn lh-btn-secondary lh-btn-sm" data-date-preset="1">
+                    {{ __('interface.quick_tomorrow') }}
+                </button>
+                <button type="button" class="lh-btn lh-btn-secondary lh-btn-sm" data-date-preset="7">
+                    {{ __('interface.quick_next_week') }}
+                </button>
+            </div>
+        </div>
+
         <div>
             <label for="timezone_id" class="{{ $labelClass }}">{{ __('interface.timezone') }}</label>
             <select id="timezone_id" name="timezone_id" class="{{ $inputClass }}">
@@ -91,3 +106,44 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const debut = document.getElementById('date_debut');
+            const fin = document.getElementById('date_fin');
+
+            if (!debut || !fin) {
+                return;
+            }
+
+            const formater = (date) => {
+                const pad = (n) => String(n).padStart(2, '0');
+                return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+            };
+
+            const appliquer = (jours) => {
+                const date = new Date();
+                date.setDate(date.getDate() + jours);
+                date.setHours(19, 0, 0, 0);
+                debut.value = formater(date);
+
+                const finDate = new Date(date.getTime() + 2 * 60 * 60 * 1000);
+                fin.value = formater(finDate);
+            };
+
+            document.querySelectorAll('[data-date-preset]').forEach((bouton) => {
+                bouton.addEventListener('click', () => appliquer(Number(bouton.dataset.datePreset)));
+            });
+
+            // Remplit automatiquement la fin (+2 h) quand elle est encore vide.
+            debut.addEventListener('change', () => {
+                if (debut.value && !fin.value) {
+                    const date = new Date(debut.value);
+                    date.setHours(date.getHours() + 2);
+                    fin.value = formater(date);
+                }
+            });
+        });
+    </script>
+@endpush

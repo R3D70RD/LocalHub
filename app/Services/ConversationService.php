@@ -15,13 +15,22 @@ use Illuminate\Validation\ValidationException;
  */
 class ConversationService
 {
-    public function __construct(private readonly NotificationService $notifications) {}
+    public function __construct(
+        private readonly NotificationService $notifications,
+        private readonly BlocageService $blocages,
+    ) {}
 
     public function demarrer(User $initiateur, User $destinataire): Conversation
     {
         if ((int) $initiateur->id_utilisateur === (int) $destinataire->id_utilisateur) {
             throw ValidationException::withMessages([
                 'destinataire' => __('interface.conversation_self'),
+            ]);
+        }
+
+        if ($this->blocages->estBloqueEntre($initiateur, $destinataire)) {
+            throw ValidationException::withMessages([
+                'destinataire' => __('interface.conversation_blocked'),
             ]);
         }
 
@@ -61,6 +70,14 @@ class ConversationService
             throw new ActionNonAutoriseeException('Vous ne participez pas à cette conversation.');
         }
 
+        foreach ($conversation->membres()->where('id_utilisateur', '!=', $expediteur->id_utilisateur)->with('utilisateur')->get() as $autre) {
+            if ($autre->utilisateur !== null && $this->blocages->estBloqueEntre($expediteur, $autre->utilisateur)) {
+                throw ValidationException::withMessages([
+                    'contenu' => __('interface.conversation_blocked'),
+                ]);
+            }
+        }
+
         $message = $conversation->messages()->create([
             'id_expediteur' => $expediteur->id_utilisateur,
             'contenu' => $contenu,
@@ -74,6 +91,7 @@ class ConversationService
                 $this->notifications->envoyer($autre->utilisateur, 'message.nouveau', [
                     'id_conversation' => $conversation->id_conversation,
                     'apercu' => mb_substr($contenu, 0, 120),
+                    'lien' => route('conversations.show', $conversation),
                 ]);
             }
         }
