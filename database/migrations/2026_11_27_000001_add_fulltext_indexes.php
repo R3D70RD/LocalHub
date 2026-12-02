@@ -1,14 +1,16 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Index FULLTEXT MySQL pour la recherche plein texte (fr/en).
  *
- * SQLite (utilisé par les tests) ne gère pas FULLTEXT : la recherche y est
- * assurée par un repli `LIKE` dans `RechercheService`. La migration est donc
- * volontairement neutre hors MySQL.
+ * Certains hébergements (FreeSQLDatabase) utilisent un ancien MySQL/MariaDB
+ * dont InnoDB ne supporte pas FULLTEXT. La migration l'ignore alors et la
+ * recherche bascule automatiquement sur le repli `LIKE` de `RechercheService`.
  */
 return new class extends Migration
 {
@@ -31,7 +33,11 @@ return new class extends Migration
         }
 
         foreach ($this->tables as $table) {
-            DB::statement("ALTER TABLE `{$table}` ADD FULLTEXT `{$table}_texte_fulltext` (`titre`, `description`)");
+            try {
+                DB::statement("ALTER TABLE `{$table}` ADD FULLTEXT `{$table}_texte_fulltext` (`titre`, `description`)");
+            } catch (QueryException $e) {
+                Log::warning("Index FULLTEXT indisponible pour {$table} : {$e->getMessage()}");
+            }
         }
     }
 
@@ -42,7 +48,11 @@ return new class extends Migration
         }
 
         foreach ($this->tables as $table) {
-            DB::statement("ALTER TABLE `{$table}` DROP INDEX `{$table}_texte_fulltext`");
+            try {
+                DB::statement("ALTER TABLE `{$table}` DROP INDEX `{$table}_texte_fulltext`");
+            } catch (QueryException) {
+                // Index absent (serveur sans support FULLTEXT) : rien à faire.
+            }
         }
     }
 };

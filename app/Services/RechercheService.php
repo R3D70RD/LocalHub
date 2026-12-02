@@ -7,9 +7,10 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * Recherche plein texte partagée.
  *
- * Sur MySQL, s'appuie sur les index FULLTEXT (`MATCH … AGAINST`). Sous SQLite
- * (tests), replie sur `LIKE` afin de rester portable. La recherche ne porte
- * que sur le texte de l'auteur : titre et description.
+ * Sur MySQL, s'appuie sur les index FULLTEXT (`MATCH … AGAINST`) quand ils
+ * existent. Sous SQLite (tests) et sur les anciens MySQL/MariaDB qui ne
+ * supportent pas FULLTEXT, replie sur `LIKE` afin de rester portable. La
+ * recherche ne porte que sur le texte de l'auteur : titre et description.
  */
 class RechercheService
 {
@@ -18,6 +19,13 @@ class RechercheService
      * longue est tronquée afin de borner le travail demandé à la base.
      */
     public const LONGUEUR_MAX = 50;
+
+    /**
+     * Cache par table du résultat de la détection FULLTEXT.
+     *
+     * @var array<string, bool>
+     */
+    private static array $fulltextDisponible = [];
 
     /**
      * @param  array<int, string>  $colonnes
@@ -30,7 +38,7 @@ class RechercheService
             return $requete;
         }
 
-        if ($requete->getConnection()->getDriverName() === 'mysql') {
+        if ($this->possedeIndexFulltext($requete)) {
             $liste = implode(', ', array_map(fn (string $colonne) => "`{$colonne}`", $colonnes));
 
             return $requete->whereRaw(
@@ -39,8 +47,9 @@ class RechercheService
             );
         }
 
-        // Sous SQLite, `LIKE` interprète `%` et `_` comme des jokers. On les
-        // retire pour qu'une saisie comme « %% » ne corresponde pas à tout.
+        // Repli portable (SQLite ou ancien MySQL/MariaDB sans FULLTEXT).
+        // `LIKE` interprète `%` et `_` comme des jokers : on les retire pour
+        // qu'une saisie comme « %% » ne corresponde pas à tout.
         $terme = str_replace(['%', '_'], '', $terme);
 
         if ($terme === '') {
@@ -54,6 +63,39 @@ class RechercheService
                 $q->orWhere($colonne, 'like', $motif);
             }
         });
+    }
+
+    /**
+     * Vérifie une seule fois par table si un index FULLTEXT est disponible.
+     */
+    private function possedeIndexFulltext(Builder $requete): bool
+    {
+        $connection = $requete->getConnection();
+
+        if ($connection->getDriverName() !== 'mysql') {
+            return false;
+        }
+
+        $table = $requete->getModel()->getTable();
+
+        if (array_key_exists($table, self::$fulltextDisponible)) {
+            return self::$fulltextDisponible[$table];
+        }
+
+        try {
+            $resultat = $connection->selectOne(
+                "SELECT COUNT(*) AS total
+                   FROM information_schema.STATISTICS
+                  WHERE TABLE_SCHEMA = DATABASE()
+                    AND TABLE_NAME = ?
+                    AND INDEX_TYPE = 'FULLTEXT'",
+                [$table],
+            );
+        } catch (\Throwable) {
+            return self::$fulltextDisponible[$table] = false;
+        }
+
+        return self::$fulltextDisponible[$table] = (int) ($resultat->total ?? 0) > 0;
     }
 
     public function normaliserTerme(?string $terme): string
