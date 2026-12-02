@@ -17,37 +17,19 @@ use App\Models\Quartier;
 use App\Models\Reaction;
 use App\Models\Rencontre;
 use App\Models\User;
-use App\Models\Ville;
-use App\Support\Geohash;
+use Database\Seeders\Concerns\LocaliseUtilisateur;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
+    use LocaliseUtilisateur;
+
     public function run(): void
     {
-        $this->call(GeoSeeder::class);
-        $this->call(CategorySeeder::class);
+        $this->call(ReferenceSeeder::class);
 
         $pays = Pays::query()->where('code', 'CA')->firstOrFail();
-
-        $adminEmail = config('admin.email');
-        $adminPassword = config('admin.password');
-
-        if (filled($adminEmail) && filled($adminPassword)) {
-            $admin = User::updateOrCreate(
-                ['courriel' => $adminEmail],
-                [
-                    'nom' => config('admin.nom'),
-                    'prenom' => config('admin.prenom'),
-                    'mot_de_passe' => Hash::make($adminPassword),
-                    'role' => User::ROLE_MANAGER,
-                ],
-            );
-            $this->localiser($admin, 'Montréal', 'Le Plateau-Mont-Royal');
-        } else {
-            $this->command?->warn('ADMIN_EMAIL/ADMIN_PASSWORD non définis : aucun administrateur créé.');
-        }
 
         $utilisateurs = [
             ['nom' => 'Tremblay', 'prenom' => 'Alex', 'courriel' => 'alex.tremblay@localhub.test', 'ville' => 'Montréal', 'quartier' => 'Le Plateau-Mont-Royal'],
@@ -314,34 +296,5 @@ class DatabaseSeeder extends Seeder
                 ],
             ])->save();
         }
-    }
-
-    private function localiser(User $utilisateur, string $nomVille, ?string $nomQuartier): void
-    {
-        $ville = Ville::query()->where('nom_fr', $nomVille)->first();
-
-        if ($ville === null) {
-            return;
-        }
-
-        $quartier = $nomQuartier !== null
-            ? Quartier::query()
-                ->where('id_ville', $ville->id_ville)
-                ->where('nom_fr', $nomQuartier)
-                ->first()
-            : null;
-
-        $latitude = $quartier?->centroid_lat ?? $ville->latitude;
-        $longitude = $quartier?->centroid_lng ?? $ville->longitude;
-
-        $utilisateur->forceFill([
-            'id_ville' => $ville->id_ville,
-            'id_quartier' => $quartier?->id_quartier,
-            'latitude' => $latitude,
-            'longitude' => $longitude,
-            'geohash' => ($latitude !== null && $longitude !== null)
-                ? Geohash::encode((float) $latitude, (float) $longitude, 7)
-                : null,
-        ])->save();
     }
 }

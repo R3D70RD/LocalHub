@@ -15,5 +15,10 @@ else
     php artisan migrate --force
 fi
 
+# Données de référence indispensables : pays, régions, villes, quartiers,
+# catégories et compte administrateur. Idempotent, donc rejouable à chaque
+# démarrage sans créer de doublons.
+php artisan db:seed --class=ReferenceSeeder --force
+
 php artisan storage:link
 exec apache2-foreground

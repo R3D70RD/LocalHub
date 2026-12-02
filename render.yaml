@@ -52,3 +52,13 @@ services:
         sync: false
       - key: RECAPTCHA_SECRET_KEY
         sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NOM
+        value: Admin
+      - key: ADMIN_PRENOM
+        value: LocalHub
+      - key: ADMIN_VILLE
+        value: Montréal
