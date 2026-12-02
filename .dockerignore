@@ -4,7 +4,9 @@
 auth.json
 vendor
 node_modules
+public/build
 public/storage
+bootstrap/cache/*.php
 database/*.sqlite*
 storage/logs/*
 storage/framework/cache/*
