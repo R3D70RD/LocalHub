@@ -10,6 +10,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Schema;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -52,6 +53,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('notifications', fn (Request $request) => Limit::perMinute(60)->by($this->cle($request)));
 
         RateLimiter::for('mutations', fn (Request $request) => Limit::perMinute(60)->by($this->cle($request)));
+
+        Schema::defaultStringLength(191);
     }
 
     private function cle(Request $request): string

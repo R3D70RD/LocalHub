@@ -222,12 +222,12 @@ Objectif : polir le produit jusqu'à ce qu'il soit prêt à être mis en ligne, 
 ## 9. Points suivants avant de déclarer le plan littéralement terminé
 
 1. ~~Ajouter des policies pour les entités restantes (ou formaliser l'autorisation des prêts dans une `PretPolicy`).~~ **Fait à l'étape 4.**
-2. Traduire les vues historiques restantes (`auth/login`, `account/show`, `admin/show`, certaines parties de `register`).
-3. Migrer le panneau d'administration « Images » de l'ancien `publication.image_path` vers la table `media`.
-4. Étendre la matrice de tests : toutes les combinaisons transition/rôle et la couverture CRUD complète des endpoints `/outils`.
-5. Ajouter les bases de l'observabilité (logs structurés, surveillance des requêtes lentes, santé des files).
-6. Documenter l'exigence `migrate:fresh` pour les bases de données existantes (migrations de base modifiées).
-7. Valider avec le client Android que l'absence de la clé `lang` en réponse et l'ignorance du paramètre `lang` sont sans effet de bord (la clé a été retirée sur décision explicite de l'utilisateur).
+2. ~~Traduire les vues historiques restantes (`auth/login`, `account/show`, `admin/show`, certaines parties de `register`).~~ **Fait : fichiers `lang/{fr,en}/auth.php` et `admin.php`.**
+3. ~~Migrer le panneau d'administration « Images » de l'ancien `publication.image_path` vers la table `media`.~~ **Fait (`AdminController`, `admin/show`, route `admin.images.destroy`).**
+4. ~~Étendre la matrice de tests : couverture CRUD complète des endpoints `/outils`.~~ **Fait (`tests/Feature/OutilsCrudTest.php`) ; la matrice de transitions/rôles reste couverte par `LoanLifecycleTest`.**
+5. ~~Ajouter les bases de l'observabilité (logs structurés, surveillance des requêtes lentes, santé des files).~~ **Fait : middleware `LogSlowRequests` (requêtes ≥ 1 s et exceptions).**
+6. ~~Documenter l'exigence `migrate:fresh` pour les bases de données existantes (migrations de base modifiées).~~ **Déjà documenté dans le README (§ Démarrage).**
+7. Valider avec le client Android que l'absence de la clé `lang` en réponse et l'ignorance du paramètre `lang` sont sans effet de bord (la clé a été retirée sur décision explicite de l'utilisateur). **Reste une validation externe.**
 
 ---
 

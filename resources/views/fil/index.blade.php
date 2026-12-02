@@ -38,15 +38,59 @@
 
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
         <section class="order-2 space-y-4 lg:order-1">
+            @auth
+                {{-- Composeur rapide : publier sans quitter le fil. --}}
+                <div class="lh-card">
+                    <form method="post" action="{{ route('publications.store') }}" enctype="multipart/form-data" class="space-y-3">
+                        @csrf
+                        <div class="flex items-start gap-3">
+                            @include('partials.avatar', ['utilisateur' => auth()->user()])
+                            <div class="min-w-0 flex-1 space-y-3">
+                                <input id="composer_titre" name="titre" value="{{ old('titre') }}"
+                                       placeholder="{{ __('interface.composer_title_placeholder') }}"
+                                       aria-label="{{ __('interface.title') }}"
+                                       maxlength="120" required class="lh-input">
+                                <textarea id="composer_description" name="description" rows="3"
+                                          placeholder="{{ __('interface.composer_body_placeholder') }}"
+                                          aria-label="{{ __('interface.content') }}"
+                                          maxlength="5000" required class="lh-input">{{ old('description') }}</textarea>
+
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <select name="portee" aria-label="{{ __('interface.scope_label') }}"
+                                                class="lh-input w-auto">
+                                            <option value="quartier" @selected(old('portee', 'quartier') === 'quartier')>{{ __('interface.scope_quartier') }}</option>
+                                            <option value="ville" @selected(old('portee', 'quartier') === 'ville')>{{ __('interface.scope_ville') }}</option>
+                                            <option value="pays" @selected(old('portee', 'quartier') === 'pays')>{{ __('interface.scope_pays') }}</option>
+                                        </select>
+                                        <label class="lh-btn lh-btn-secondary lh-btn-sm cursor-pointer">
+                                            <span aria-hidden="true">🖼️</span>
+                                            {{ __('interface.images') }}
+                                            <input type="file" name="images[]" multiple
+                                                   accept="image/jpeg,image/png,image/webp" class="sr-only">
+                                        </label>
+                                    </div>
+                                    <button type="submit" class="lh-btn">{{ __('interface.publish') }}</button>
+                                </div>
+
+                                <p class="text-xs lh-faint">
+                                    <a href="{{ route('publications.create') }}" class="lh-link">{{ __('interface.composer_more') }}</a>
+                                </p>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            @endauth
+
             @forelse ($fil as $item)
-                <article class="lh-card lh-card-hover lh-fade-up">
+                <article class="lh-card lh-card-hover lh-fade-up relative">
                     <div class="flex items-start gap-3">
                         @include('partials.avatar', ['utilisateur' => $item->auteur])
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-start justify-between gap-2">
                                 <div class="min-w-0">
                                     <h2 class="lh-section-title leading-snug">
-                                        <a href="{{ route($routes[$item->type], $item->id) }}" class="hover:underline">
+                                        <a href="{{ route($routes[$item->type], $item->id) }}" class="lh-stretched-link hover:underline">
                                             {{ $item->titre }}
                                         </a>
                                     </h2>

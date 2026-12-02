@@ -46,7 +46,7 @@
 
     <section class="grid gap-4 sm:grid-cols-2">
         @forelse ($outils as $outil)
-            <article class="lh-card lh-card-hover lh-fade-up">
+            <article class="lh-card lh-card-hover lh-fade-up relative">
                 @php($image = $outil->medias->first())
                 @if ($image)
                     <img src="{{ $image->url() }}" alt="{{ $outil->titre }}"
@@ -54,7 +54,7 @@
                 @endif
                 <div class="flex items-start justify-between gap-3">
                     <h2 class="lh-section-title">
-                        <a href="{{ route('outils.show', $outil) }}" class="hover:underline">{{ $outil->titre }}</a>
+                        <a href="{{ route('outils.show', $outil) }}" class="lh-stretched-link hover:underline">{{ $outil->titre }}</a>
                     </h2>
                     <span class="lh-chip shrink-0 {{ $outil->disponible ? 'lh-chip-success' : 'lh-chip-danger' }}">
                         {{ $outil->disponible ? __('interface.available') : __('interface.unavailable') }}

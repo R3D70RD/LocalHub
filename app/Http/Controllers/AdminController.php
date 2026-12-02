@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Media;
 use App\Models\Pret;
 use App\Models\Publication;
 use App\Models\User;
@@ -17,16 +18,16 @@ class AdminController extends Controller
             'users' => User::count(),
             'publications' => Publication::count(),
             'prets' => Pret::count(),
-            'images' => Publication::whereNotNull('image_path')->count(),
+            'images' => Media::query()->where('type', 'image')->count(),
         ];
 
+        // Agrégation en PHP : portable MySQL et SQLite (tests).
         $publicationsParMois = Publication::query()
-            ->selectRaw("DATE_FORMAT(date_creation, '%Y-%m') as mois, COUNT(*) as total")
             ->whereNotNull('date_creation')
             ->where('date_creation', '>=', now()->subMonths(11)->startOfMonth())
-            ->groupBy('mois')
-            ->orderBy('mois')
-            ->pluck('total', 'mois');
+            ->get(['date_creation'])
+            ->groupBy(fn (Publication $publication) => $publication->date_creation?->format('Y-m'))
+            ->map->count();
 
         $labels = [];
         $values = [];
@@ -47,11 +48,12 @@ class AdminController extends Controller
             ->limit(10)
             ->get();
 
-        $images = Publication::query()
-            ->whereNotNull('image_path')
-            ->latest('date_creation')
+        $images = Media::query()
+            ->where('type', 'image')
+            ->with('cible')
+            ->latest()
             ->limit(50)
-            ->get(['id_publication', 'titre', 'image_path', 'date_creation']);
+            ->get();
 
         return view('admin.show', [
             'stats' => $stats,
@@ -63,12 +65,10 @@ class AdminController extends Controller
         ]);
     }
 
-    public function destroyImage(Publication $publication): RedirectResponse
+    public function destroyImage(Media $media): RedirectResponse
     {
-        if ($publication->image_path) {
-            Storage::disk('public')->delete($publication->image_path);
-            $publication->update(['image_path' => null]);
-        }
+        Storage::disk('public')->delete($media->chemin);
+        $media->delete();
 
         return back()->with('status', 'Image supprimée.');
     }

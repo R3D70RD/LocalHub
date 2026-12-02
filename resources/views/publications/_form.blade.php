@@ -52,11 +52,13 @@
             @error('portee') <p class="{{ $errorClass }}">{{ $message }}</p> @enderror
         </div>
 
-        <div>
-            <label for="date_heure" class="{{ $labelClass }}">Date et heure (événements)</label>
-            <input id="date_heure" name="date_heure" type="datetime-local"
-                   value="{{ old('date_heure', $publication?->date_heure?->format('Y-m-d\TH:i')) }}"
-                   class="{{ $inputClass }}">
+        <div class="min-w-0">
+            <label for="date_heure" class="{{ $labelClass }}">{{ __('interface.date_time_optional') }}</label>
+            <div class="lh-datetime">
+                <span class="lh-datetime-icon" aria-hidden="true">📅</span>
+                <input id="date_heure" name="date_heure" type="datetime-local"
+                       value="{{ old('date_heure', $publication?->date_heure?->format('Y-m-d\TH:i')) }}">
+            </div>
             @error('date_heure') <p class="{{ $errorClass }}">{{ $message }}</p> @enderror
         </div>
 
