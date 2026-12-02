@@ -190,7 +190,9 @@ return new class extends Migration
             $table->dateTime('date_heure')->nullable();
             $table->string('lieu', 255)->nullable();
             $table->unsignedSmallInteger('capacite')->nullable();
-            $table->json('interets')->nullable();
+            // longText plutôt que json : compatible avec les anciens MySQL/MariaDB
+            // (FreeSQLDatabase) qui ne connaissent pas le type JSON.
+            $table->longText('interets')->nullable();
             $table->string('statut', 20)->default('ouverte');
             $table->timestamps();
 

@@ -5,6 +5,15 @@ APP_PORT="${PORT:-80}"
 sed -i "s/Listen 80/Listen ${APP_PORT}/" /etc/apache2/ports.conf
 sed -i "s/<VirtualHost \*:80>/<VirtualHost \*:${APP_PORT}>/" /etc/apache2/sites-available/000-default.conf
 
-php artisan migrate --force
+# Reconstruction complète optionnelle : à utiliser une seule fois via
+# RESET_DATABASE=true quand une migration précédente a laissé des tables
+# partielles. Retirer la variable après le déploiement.
+if [ "${RESET_DATABASE:-false}" = "true" ]; then
+    echo "RESET_DATABASE=true : suppression et recréation de toutes les tables."
+    php artisan migrate:fresh --force
+else
+    php artisan migrate --force
+fi
+
 php artisan storage:link
 exec apache2-foreground
