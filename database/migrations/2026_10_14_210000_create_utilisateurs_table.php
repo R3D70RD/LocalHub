@@ -15,7 +15,7 @@ return new class extends Migration
             $table->increments('id_utilisateur');
             $table->string('nom', 100);
             $table->string('prenom', 100);
-            $table->string('courriel', 255)->unique();
+            $table->string('courriel', 191)->unique();
             $table->string('mot_de_passe', 255);
             $table->string('role', 30)->default('member');
             $table->string('avatar_path')->nullable();

@@ -34,7 +34,7 @@ class InscriptionController extends Controller
         $data = $request->validate([
             'nom' => ['required', 'string', 'max:100'],
             'prenom' => ['required', 'string', 'max:100'],
-            'courriel' => ['required', 'email', 'max:255', 'unique:utilisateur,courriel'],
+            'courriel' => ['required', 'email', 'max:191', 'unique:utilisateur,courriel'],
             'id_ville' => ['required', 'integer', 'exists:ville,id_ville'],
             'id_quartier' => ['nullable', 'integer', 'exists:quartier,id_quartier'],
             'telephone' => ['nullable', 'string', 'max:30'],
