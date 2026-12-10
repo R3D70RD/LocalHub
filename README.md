@@ -4,7 +4,7 @@ Plateforme de quartier : les voisins publient des nouvelles, prêtent des outils
 
 ## Présentation
 
-LocalHub est une application Laravel monolithique dont MySQL est l'unique source de vérité. Elle expose deux surfaces partageant la même couche de services :
+LocalHub est une application Laravel monolithique dont PostgreSQL est l'unique source de vérité. Elle expose deux surfaces partageant la même couche de services :
 
 - une interface Web Blade avec authentification par session, destinée aux voisins ;
 - une API versionnée `/api/v1` avec jetons Sanctum, préparée pour un client Android. La version officiel Android consomme déjà les endpoints de lecture des publications ; ce contrat de lecture doit donc rester stable.
@@ -25,7 +25,7 @@ La feuille de route détaillée se trouve dans [PLAN.md](PLAN.md).
 ## Pile technique
 
 - Laravel 12 / PHP 8.2
-- MySQL 8.4 (tests sur SQLite)
+- PostgreSQL 16 (tests sur SQLite)
 - Blade, Vite, session pour le Web
 - Sanctum pour l'API `/api/v1`
 - PHPUnit 11 pour les tests, Pint pour le formatage
@@ -49,7 +49,7 @@ Services Compose :
 |---|---|---|
 | `app` | Application Web et API | port hôte `8080` |
 | `scheduler` | Planificateur Laravel (`schedule:work`) | balayage horaire des prêts en retard |
-| `db` | MySQL 8.4 | port hôte `3307` |
+| `db` | PostgreSQL 16 | port hôte `5433` |
 
 > Les migrations de base ayant été modifiées, utilisez `migrate:fresh --seed` sur une base existante plutôt qu'une migration incrémentale. Les données de démonstration sont jetables par décision de conception.
 
@@ -74,7 +74,8 @@ Variables notables du `.env` :
 |---|---|
 | `APP_URL` | `http://localhost:8080` |
 | `APP_LOCALE`, `APP_FALLBACK_LOCALE` | Langue de l'interface (`en` par défaut dans l'exemple, interface FR/EN disponible) |
-| `DB_CONNECTION`, `DB_HOST`, `DB_PORT` | `mysql`, `db`, `3306` (port `3307` côté hôte) |
+| `DB_CONNECTION`, `DB_HOST`, `DB_PORT` | `pgsql`, `db`, `5432` (port `5433` côté hôte) |
+| `DB_SSLMODE` | `prefer` en local, `require` pour un PostgreSQL managé (Aiven, etc.) |
 | `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | `localhub`, `user-docker`, `docker_password` (Docker local uniquement) |
 | `SESSION_DRIVER`, `QUEUE_CONNECTION`, `CACHE_STORE` | `database` |
 | `SESSION_SECURE_COOKIE` | `true` par défaut quand `APP_ENV=production` |
@@ -112,7 +113,7 @@ L'interface est traduite en français et en anglais via `lang/fr` et `lang/en`. 
 
 ### Conventions de données
 
-- MySQL est la seule source de vérité ; aucune projection dans une autre base.
+- PostgreSQL est la seule source de vérité ; aucune projection dans une autre base.
 - Tables au singulier en français, clés étrangères préfixées `id_*` (`id_utilisateur`, `id_ville`, `id_quartier`…).
 - Une table par entité ; le fil agrège les entités visibles (union prévue en phase 2).
 - Géo : `pays` → `region` → `ville` → `quartier`, avec centroïdes, `geohash` et table `categorie` optionnelle.

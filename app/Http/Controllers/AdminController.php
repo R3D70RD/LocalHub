@@ -21,7 +21,7 @@ class AdminController extends Controller
             'images' => Media::query()->where('type', 'image')->count(),
         ];
 
-        // Agrégation en PHP : portable MySQL et SQLite (tests).
+        // Agrégation en PHP : portable PostgreSQL et SQLite (tests).
         $publicationsParMois = Publication::query()
             ->whereNotNull('date_creation')
             ->where('date_creation', '>=', now()->subMonths(11)->startOfMonth())

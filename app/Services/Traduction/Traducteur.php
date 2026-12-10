@@ -5,9 +5,9 @@ namespace App\Services\Traduction;
 /**
  * Contrat d'un moteur de traduction à la demande.
  *
- * La traduction n'est jamais persistée en base : MySQL reste la source de
- * vérité du contenu. Le résultat est renvoyé au client, qui le met en cache
- * dans son navigateur.
+ * La traduction n'est jamais persistée en base : PostgreSQL reste la source
+ * de vérité du contenu. Le résultat est renvoyé au client, qui le met en
+ * cache dans son navigateur.
  */
 interface Traducteur
 {

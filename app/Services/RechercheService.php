@@ -7,10 +7,12 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * Recherche plein texte partagée.
  *
- * Sur MySQL, s'appuie sur les index FULLTEXT (`MATCH … AGAINST`) quand ils
- * existent. Sous SQLite (tests) et sur les anciens MySQL/MariaDB qui ne
- * supportent pas FULLTEXT, replie sur `LIKE` afin de rester portable. La
- * recherche ne porte que sur le texte de l'auteur : titre et description.
+ * Sous PostgreSQL, utilise `ILIKE` (insensible à la casse comme le collation
+ * MySQL historique). Sur MySQL, s'appuie sur les index FULLTEXT
+ * (`MATCH … AGAINST`) quand ils existent. Sous SQLite (tests) et sur les
+ * anciens MySQL/MariaDB qui ne supportent pas FULLTEXT, replie sur `LIKE`
+ * afin de rester portable. La recherche ne porte que sur le texte de
+ * l'auteur : titre et description.
  */
 class RechercheService
 {
@@ -47,8 +49,10 @@ class RechercheService
             );
         }
 
-        // Repli portable (SQLite ou ancien MySQL/MariaDB sans FULLTEXT).
-        // `LIKE` interprète `%` et `_` comme des jokers : on les retire pour
+        // Repli portable (PostgreSQL, SQLite ou ancien MySQL/MariaDB sans
+        // FULLTEXT). PostgreSQL est sensible à la casse avec `LIKE` : on
+        // utilise `ILIKE` pour conserver le comportement attendu. `LIKE`
+        // interprète `%` et `_` comme des jokers : on les retire pour
         // qu'une saisie comme « %% » ne corresponde pas à tout.
         $terme = str_replace(['%', '_'], '', $terme);
 
@@ -57,10 +61,11 @@ class RechercheService
         }
 
         $motif = '%'.$terme.'%';
+        $operateur = $requete->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
-        return $requete->where(function (Builder $q) use ($colonnes, $motif) {
+        return $requete->where(function (Builder $q) use ($colonnes, $motif, $operateur) {
             foreach ($colonnes as $colonne) {
-                $q->orWhere($colonne, 'like', $motif);
+                $q->orWhere($colonne, $operateur, $motif);
             }
         });
     }

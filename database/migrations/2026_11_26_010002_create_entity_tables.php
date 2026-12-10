@@ -163,7 +163,7 @@ return new class extends Migration
             $table->text('message')->nullable();
             $table->unsignedInteger('version')->default(1);
             // Colonne unique nullable : équivalent portable d'un index partiel
-            // « un seul prêt actif par outil » (MySQL 8.4 n'a pas d'index partiel).
+            // « un seul prêt actif par outil », y compris sur SQLite (tests).
             $table->string('cle_active', 40)->nullable()->unique();
             $table->timestamps();
 
@@ -190,8 +190,9 @@ return new class extends Migration
             $table->dateTime('date_heure')->nullable();
             $table->string('lieu', 255)->nullable();
             $table->unsignedSmallInteger('capacite')->nullable();
-            // longText plutôt que json : compatible avec les anciens MySQL/MariaDB
-            // (FreeSQLDatabase) qui ne connaissent pas le type JSON.
+            // longText plutôt que json : compatible avec PostgreSQL, SQLite
+            // et les anciens MySQL/MariaDB (FreeSQLDatabase) qui ne
+            // connaissent pas le type JSON.
             $table->longText('interets')->nullable();
             $table->string('statut', 20)->default('ouverte');
             $table->timestamps();

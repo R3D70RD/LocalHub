@@ -19,22 +19,21 @@ services:
         condition: service_healthy
 
   db:
-    image: mysql:8.4
+    image: postgres:16-alpine
     ports:
-      - '3307:3306'
+      - '5433:5432'
     environment:
-      MYSQL_DATABASE: ${DB_DATABASE}
-      MYSQL_USER: ${DB_USERNAME}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - laravel_mysql_data:/var/lib/mysql
+      - laravel_postgres_data:/var/lib/postgresql/data
     healthcheck:
       test:
-        ['CMD-SHELL', 'mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD']
+        ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
       interval: 5s
       timeout: 5s
       retries: 20
 
 volumes:
-  laravel_mysql_data:
+  laravel_postgres_data:

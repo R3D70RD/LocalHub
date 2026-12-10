@@ -195,10 +195,11 @@ identifiant IANA (`America/Toronto`, …). La capacité est vérifiée à l’in
 
 ## Recherche
 
-Toutes les listes et le fil unifié acceptent `q`. Sur MySQL, la recherche utilise les
-index **FULLTEXT** (`MATCH … AGAINST` sur `titre` et `description`, fr/en) ; sous SQLite
-(tests), un repli `LIKE` est utilisé. Seul le texte de l’auteur est recherché, sans
-recherche interlangue.
+Toutes les listes et le fil unifié acceptent `q`. Sous PostgreSQL, la recherche
+utilise `ILIKE` (insensible à la casse) sur `titre` et `description`. Sur MySQL,
+les index **FULLTEXT** (`MATCH … AGAINST`) restent utilisés quand ils existent ;
+sous SQLite (tests), un repli `LIKE` est utilisé. Seul le texte de l’auteur est
+recherché, sans recherche interlangue.
 
 ## Notifications
 

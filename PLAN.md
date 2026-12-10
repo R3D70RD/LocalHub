@@ -8,7 +8,7 @@
 
 ## 1. Vision
 
-Transformer l'application Laravel existante en une plateforme propre, centrée sur le quartier, avec MySQL comme unique source de vérité, une interface Web Blade pour les voisins et une surface `/api/v1` versionnée préparée pour un futur client Android (pas une priorité actuelle).
+Transformer l'application Laravel existante en une plateforme propre, centrée sur le quartier, avec PostgreSQL comme unique source de vérité, une interface Web Blade pour les voisins et une surface `/api/v1` versionnée préparée pour un futur client Android (pas une priorité actuelle).
 
 Le produit converge vers six types de fonctionnalités : fil de quartier, prêt d'outils, demandes d'aide, marché, événements et rencontres sociales — ainsi que des outils de confiance/sécurité et des notifications intégrées.
 
@@ -18,8 +18,8 @@ Le produit converge vers six types de fonctionnalités : fil de quartier, prêt 
 
 | Décision | Choix |
 |---|---|
-| Stack | Laravel 12 / PHP 8.2 / MySQL 8.4 |
-| Source de vérité | MySQL uniquement. Pas de Firebase, ni de second stockage accessible en écriture |
+| Stack | Laravel 12 / PHP 8.2 / PostgreSQL 16 |
+| Source de vérité | PostgreSQL uniquement. Pas de Firebase, ni de second stockage accessible en écriture |
 | Web | Blade + authentification par session (existant) |
 | API | `routes/api.php`, préfixe `/api/v1`, jetons Sanctum — futur Android uniquement |
 | Nommage | **Tables au singulier en français**, clés étrangères `id_*` (`id_utilisateur`, `id_ville`, `id_quartier`…) |
@@ -50,7 +50,7 @@ Le produit converge vers six types de fonctionnalités : fil de quartier, prêt 
 
 **Opérations (terminé) :** `notification` (table au singulier avec morph `notifiable_*` et `lu_at`), `idempotence`.
 
-**Protection contre les accès concurrents sur `pret` :** une colonne unique nullable `cle_active` (définie à `outil:<id_outil>` pour les prêts actifs, effacée aux états terminaux) ainsi qu'un verrou optimiste `version`. C'est l'équivalent portable de l'« index partiel » de la feuille de route — MySQL 8.4 ne prend pas en charge les index partiels en SQL, et les tests s'exécutent sur SQLite.
+**Protection contre les accès concurrents sur `pret` :** une colonne unique nullable `cle_active` (définie à `outil:<id_outil>` pour les prêts actifs, effacée aux états terminaux) ainsi qu'un verrou optimiste `version`. C'est l'équivalent portable de l'« index partiel » de la feuille de route — les tests s'exécutent aussi sur SQLite.
 
 > Le fil d'accueil (`/`) est désormais **unifié** : il agrège les publications, outils,
 > demandes d'aide, annonces, événements et rencontres visibles, via une union SQL paginée.
@@ -61,7 +61,7 @@ Le produit converge vers six types de fonctionnalités : fil de quartier, prêt 
 | Service | Responsabilité |
 |---|---|
 | `FeedService` | Périmétrage géo, recherche, exclusion des bloqués, fil unifié (`filUnifie`) et enrichissement auteur/catégorie |
-| `RechercheService` | Recherche plein texte MySQL (`MATCH … AGAINST`) avec repli `LIKE` sous SQLite |
+| `RechercheService` | Recherche texte `ILIKE` sous PostgreSQL, `MATCH … AGAINST` si FULLTEXT MySQL, repli `LIKE` sous SQLite |
 | `ContenuService` | Base partagée des entités de la phase 2 (pagination géo + recherche + blocage) |
 | `PublicationService` | CRUD des publications, commentaires, réactions, médias, notifications aux suiveurs |
 | `OutilService` | CRUD des outils, géolocalisation, médias |
@@ -168,7 +168,7 @@ Objectif : compléter les six types de fonctionnalités et ajouter les outils op
 - [x] Rencontres sociales — `rencontre` + `rencontre_membre` ; tags d'intérêts, capacité
 - [x] Confiance/sécurité — file `signalement`, audit `moderation_action`, `blocage`, score `fiabilite`, `avis_pret`
 - [x] Langue du contenu — contenu affiché dans la langue de l'auteur : colonne `lang` supprimée partout, filtre et formulaires retirés ; traduction **à la demande** via `TraductionService` pluggable (driver factice par défaut, LibreTranslate configurable), résultat mis en cache dans le navigateur. La clé de réponse `lang` a été retirée de l'API de lecture ; le paramètre `lang` reste accepté mais ignoré. La recherche interlangue est hors périmètre
-- [x] Recherche — index FULLTEXT MySQL (fr/en) sur toutes les entités, `MATCH … AGAINST` avec repli `LIKE` sous SQLite ; recherche uniquement dans le texte de l'auteur
+- [x] Recherche — `ILIKE` sous PostgreSQL, index FULLTEXT MySQL quand disponibles, repli `LIKE` sous SQLite ; recherche uniquement dans le texte de l'auteur
 - [x] Polygones officiels de quartier — colonne `quartier.polygon` (GeoJSON) + commande `quartiers:importer-polygones` + polygone de démonstration
 - [x] Union du fil — `/` agrège publications, outils, aide, marché, événements et rencontres visibles (`FeedService::filUnifie`)
 - [x] Système de messagerie et de suivi de publication — conversations 1-à-1 (`conversation`/`conversation_membre`), suivi (`suivi`) + notifications enrichies
@@ -203,7 +203,7 @@ Objectif : polir le produit jusqu'à ce qu'il soit prêt à être mis en ligne, 
 - [ ] Corrections et finition — résolution des erreurs connues, nettoyage des vues historiques, accessibilité, performances perçues et cohérence visuelle
 - [ ] Mise en ligne — préparation du déploiement de production : configuration, surveillance, sauvegardes et documentation opérationnelle
 - [ ] Plan Android séparé consommant l'`/api/v1` déjà construit — Android utilise déjà l'API de lecture des publications, donc ce contrat ne peut pas changer ; le reste est modifiable
-- [ ] Si du temps réel/du push est ajouté : Firebase comme projection en lecture seule + livraison FCM uniquement ; MySQL reste la source de vérité
+- [ ] Si du temps réel/du push est ajouté : Firebase comme projection en lecture seule + livraison FCM uniquement ; PostgreSQL reste la source de vérité
 
 ---
 

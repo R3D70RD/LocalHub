@@ -8,9 +8,10 @@ use Illuminate\Support\Facades\Log;
 /**
  * Index FULLTEXT MySQL pour la recherche plein texte (fr/en).
  *
- * Certains hébergements (FreeSQLDatabase) utilisent un ancien MySQL/MariaDB
- * dont InnoDB ne supporte pas FULLTEXT. La migration l'ignore alors et la
- * recherche bascule automatiquement sur le repli `LIKE` de `RechercheService`.
+ * PostgreSQL et SQLite n'utilisent pas ces index : `RechercheService` se
+ * replie sur `ILIKE` (PostgreSQL) ou `LIKE` (SQLite). Certains hébergements
+ * MySQL/MariaDB anciens ne supportent pas FULLTEXT ; la migration l'ignore
+ * alors et la recherche bascule automatiquement sur le repli `LIKE`.
  */
 return new class extends Migration
 {

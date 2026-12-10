@@ -10,7 +10,8 @@ return new class extends Migration
     {
         Schema::table('quartier', function (Blueprint $table) {
             // GeoJSON de la limite officielle (StatCan / municipalité).
-            // longText plutôt que json : compatible avec les anciens MySQL/MariaDB.
+            // longText plutôt que json : compatible PostgreSQL, SQLite et
+            // anciens MySQL/MariaDB.
             $table->longText('polygon')->nullable();
         });
     }

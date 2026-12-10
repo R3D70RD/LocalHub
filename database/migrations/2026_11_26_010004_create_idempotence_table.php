@@ -15,7 +15,8 @@ return new class extends Migration
             $table->string('route', 255);
             $table->string('methode', 10);
             $table->unsignedSmallInteger('statut')->default(200);
-            // longText plutôt que json : compatible avec les anciens MySQL/MariaDB.
+            // longText plutôt que json : compatible PostgreSQL, SQLite et
+            // anciens MySQL/MariaDB.
             $table->longText('reponse')->nullable();
             $table->timestamps();
 

@@ -12,7 +12,8 @@ use App\Support\Geohash;
  *
  * À cette échelle (quelques centaines de villes), le calcul en PHP est
  * largement suffisant. Pour un passage à l'échelle mondiale, on remplacera
- * la recherche linéaire par un pré-filtre par geohash / index spatial MySQL.
+ * la recherche linéaire par un pré-filtre par geohash / index spatial
+ * PostgreSQL (PostGIS).
  */
 class LocalisationService
 {

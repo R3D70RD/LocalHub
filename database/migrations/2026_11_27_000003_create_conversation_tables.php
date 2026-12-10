@@ -36,8 +36,9 @@ return new class extends Migration
         });
 
         // SQLite ne permet pas d'ajouter une clé étrangère à une table
-        // existante ; on l'ajoute uniquement sur MySQL.
-        if (DB::connection()->getDriverName() === 'mysql') {
+        // existante ; on l'ajoute sur les moteurs qui le supportent
+        // (MySQL, MariaDB, PostgreSQL).
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb', 'pgsql'], true)) {
             Schema::table('message', function (Blueprint $table) {
                 $table->foreign('id_conversation')
                     ->references('id_conversation')->on('conversation')->cascadeOnDelete();
@@ -47,7 +48,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb', 'pgsql'], true)) {
             Schema::table('message', function (Blueprint $table) {
                 $table->dropForeign(['id_conversation']);
             });

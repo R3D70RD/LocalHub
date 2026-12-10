@@ -13,7 +13,8 @@ return new class extends Migration
             $table->string('type');
             $table->string('notifiable_type', 100);
             $table->unsignedInteger('notifiable_id');
-            // longText plutôt que json : compatible avec les anciens MySQL/MariaDB.
+            // longText plutôt que json : compatible PostgreSQL, SQLite et
+            // anciens MySQL/MariaDB.
             $table->longText('data');
             $table->timestamp('lu_at')->nullable();
             $table->timestamps();

@@ -4,12 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Publication;
 use App\Services\FeedService;
+use App\Services\RechercheService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class RecherchePublicationController extends Controller
 {
-    public function __construct(private readonly FeedService $feed) {}
+    public function __construct(
+        private readonly FeedService $feed,
+        private readonly RechercheService $recherche,
+    ) {}
 
     /**
      * Handle the incoming request.
@@ -20,20 +24,15 @@ class RecherchePublicationController extends Controller
             'q' => ['required', 'string', 'min:2', 'max:50'],
         ]);
 
-        // `LIKE` traite `%` et `_` comme des jokers : on les retire pour éviter
-        // qu'une saisie comme « %% » ne fasse correspondre tous les titres.
-        $terme = str_replace(['%', '_'], '', $data['q']);
-
-        if (trim($terme) === '') {
-            return response()->json(['data' => []]);
-        }
-
         $requete = Publication::query()
             ->whereNotNull('date_creation')
-            ->where('statut', 'active')
-            ->where('titre', 'like', '%'.$terme.'%')
-            ->orderBy('titre')
-            ->limit(8);
+            ->where('statut', 'active');
+
+        // Recherche insensible à la casse et portable : `ILIKE` sous
+        // PostgreSQL, `LIKE` sous SQLite/MySQL sans index FULLTEXT.
+        $this->recherche->appliquer($requete, $data['q'], ['titre']);
+
+        $requete->orderBy('titre')->limit(8);
 
         // Réutilise la règle du fil : les visiteurs ne voient que le pays,
         // les utilisateurs connectés conservent tous leurs niveaux autorisés.

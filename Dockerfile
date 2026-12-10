@@ -1,8 +1,13 @@
 FROM php:8.2-apache
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends unzip libonig-dev libicu-dev \
-    && docker-php-ext-install pdo_pgsql pgsql \
+    && apt-get install -y --no-install-recommends \
+        unzip \
+        libonig-dev \
+        libicu-dev \
+        libpq-dev \
+        libpng-dev \
+    && docker-php-ext-install pdo_pgsql pgsql intl mbstring gd \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
