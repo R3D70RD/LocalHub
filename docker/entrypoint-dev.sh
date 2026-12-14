@@ -15,6 +15,9 @@ mkdir -p \
 chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
 
 # Lien relatif : fonctionne aussi bien dans le conteneur que sur l'hôte.
-php artisan storage:link --relative --force || true
+# Créé directement avec `ln` : `storage:link --relative` exige le paquet
+# symfony/filesystem, absent des dépendances du projet.
+mkdir -p public storage/app/public
+ln -sfn ../storage/app/public public/storage
 
 exec "$@"

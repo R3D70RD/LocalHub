@@ -32,5 +32,9 @@ mkdir -p \
 # remet les droits à Apache (www-data) avant de créer le lien public.
 chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
 
-php artisan storage:link --relative --force
+# Lien relatif vers les médias. `storage:link --relative` exige le paquet
+# symfony/filesystem (absent) : on crée le lien directement.
+mkdir -p public storage/app/public
+ln -sfn ../storage/app/public public/storage
+
 exec apache2-foreground

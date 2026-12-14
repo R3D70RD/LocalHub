@@ -4,8 +4,9 @@ Base URL : `/api/v1`
 
 Toutes les réponses sont en JSON. Les routes d'écriture exigent un jeton Sanctum
 (`Authorization: Bearer <token>`). Les images sont servies depuis
-`APP_URL/storage/...` (lien `public/storage` créé par `php artisan storage:link
---relative --force`, automatiquement au démarrage Docker).
+`APP_URL/storage/...` (lien relatif `public/storage -> ../storage/app/public`
+créé automatiquement au démarrage Docker ; hors Docker : `ln -sfn
+../storage/app/public public/storage`).
 
 ## Authentification
 

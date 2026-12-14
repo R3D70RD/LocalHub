@@ -49,7 +49,8 @@ dans `storage/app/public`. Le conteneur crée automatiquement le lien
 exécution hors Docker, lancer une fois :
 
 ```bash
-php artisan storage:link --relative --force
+ln -sfn ../storage/app/public public/storage
+# ou : php artisan storage:link --force
 ```
 
 Les images Docker configurent aussi `upload_max_filesize=8M` et
