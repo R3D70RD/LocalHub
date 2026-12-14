@@ -20,5 +20,17 @@ fi
 # démarrage sans créer de doublons.
 php artisan db:seed --class=ReferenceSeeder --force
 
-php artisan storage:link
+mkdir -p \
+    storage/app/public \
+    storage/framework/cache \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/logs \
+    bootstrap/cache
+
+# Un volume persistant monté au démarrage peut être possédé par root : on
+# remet les droits à Apache (www-data) avant de créer le lien public.
+chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
+
+php artisan storage:link --relative --force
 exec apache2-foreground

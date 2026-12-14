@@ -7,6 +7,7 @@ use App\Models\Annonce;
 use App\Models\Category;
 use App\Models\DemandeAide;
 use App\Models\Evenement;
+use App\Models\Media;
 use App\Models\Outil;
 use App\Models\Publication;
 use App\Models\Rencontre;
@@ -138,9 +139,25 @@ class FeedService
             ->get()
             ->keyBy('id_categorie');
 
-        $fil->getCollection()->transform(function ($item) use ($auteurs, $categories) {
+        $idsPublications = $items
+            ->where('type', 'publication')
+            ->pluck('id')
+            ->filter()
+            ->unique();
+
+        $medias = Media::query()
+            ->where('cible_type', Publication::class)
+            ->whereIn('cible_id', $idsPublications)
+            ->orderBy('ordre')
+            ->get()
+            ->groupBy('cible_id');
+
+        $fil->getCollection()->transform(function ($item) use ($auteurs, $categories, $medias) {
             $item->auteur = $auteurs->get($item->id_utilisateur);
             $item->categorie = $categories->get($item->id_categorie);
+            $item->medias = $item->type === 'publication'
+                ? ($medias->get($item->id) ?? collect())
+                : collect();
 
             return $item;
         });

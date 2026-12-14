@@ -2,11 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ParametreUtilisateur;
-use App\Models\Quartier;
-use App\Models\User;
 use App\Models\Ville;
-use App\Support\Geohash;
+use App\Services\InscriptionService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,7 +26,7 @@ class InscriptionController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, InscriptionService $inscriptions): RedirectResponse
     {
         $data = $request->validate([
             'nom' => ['required', 'string', 'max:100'],
@@ -41,21 +38,6 @@ class InscriptionController extends Controller
             'bio' => ['nullable', 'string', 'max:1000'],
             'mot_de_passe' => ['required', 'confirmed', Password::min(8)],
         ]);
-
-        $ville = Ville::query()->findOrFail($data['id_ville']);
-        $quartier = null;
-
-        if (! empty($data['id_quartier'])) {
-            $quartier = Quartier::query()
-                ->where('id_ville', $ville->id_ville)
-                ->find($data['id_quartier']);
-
-            if ($quartier === null) {
-                throw ValidationException::withMessages([
-                    'id_quartier' => 'Ce quartier n’appartient pas à la ville choisie.',
-                ]);
-            }
-        }
 
         $token = $request->validate([
             'g-recaptcha-response' => ['required', 'string'],
@@ -81,33 +63,7 @@ class InscriptionController extends Controller
             ]);
         }
 
-        $latitude = $quartier?->centroid_lat ?? $ville->latitude;
-        $longitude = $quartier?->centroid_lng ?? $ville->longitude;
-
-        $user = User::create([
-            'nom' => $data['nom'],
-            'prenom' => $data['prenom'],
-            'courriel' => $data['courriel'],
-            'telephone' => $data['telephone'] ?? null,
-            'bio' => $data['bio'] ?? null,
-            'mot_de_passe' => $data['mot_de_passe'],
-            'id_ville' => $ville->id_ville,
-            'id_quartier' => $quartier?->id_quartier,
-            'latitude' => $latitude,
-            'longitude' => $longitude,
-            'geohash' => ($latitude !== null && $longitude !== null)
-                ? Geohash::encode((float) $latitude, (float) $longitude, 7)
-                : null,
-            'locale' => app()->getLocale(),
-        ]);
-
-        ParametreUtilisateur::create([
-            'id_utilisateur' => $user->id_utilisateur,
-            'portee_defaut' => 'quartier',
-            'afficher_position' => 'quartier',
-            'notifications_actives' => true,
-            'langue' => app()->getLocale(),
-        ]);
+        $user = $inscriptions->creer($data, app()->getLocale());
 
         Auth::login($user);
         $request->session()->regenerate();

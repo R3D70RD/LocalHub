@@ -59,4 +59,17 @@ class ConversationController extends Controller
             ->response()
             ->setStatusCode(201);
     }
+
+    public function destroyMessage(Request $request, Conversation $conversation, int $message): JsonResponse
+    {
+        $this->authorize('view', $conversation);
+
+        $modele = $conversation->messages()->withTrashed()->findOrFail($message);
+
+        $this->authorize('deleteMessage', [$conversation, $modele]);
+
+        $modele->delete();
+
+        return response()->json(null, 204);
+    }
 }

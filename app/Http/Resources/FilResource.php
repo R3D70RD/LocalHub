@@ -21,12 +21,15 @@ class FilResource extends JsonResource
                 'nom' => $this->auteur->nom,
                 'prenom' => $this->auteur->prenom,
                 'avatar_path' => $this->auteur->avatar_path,
+                'avatar_url' => $this->auteur->avatarUrl(),
             ] : null,
             'categorie' => $this->categorie ? [
                 'id' => $this->categorie->id_categorie,
                 'nom' => $this->categorie->nom,
                 'slug' => $this->categorie->slug,
             ] : null,
+            'medias' => MediaResource::collection(collect($this->medias ?? []))->resolve(),
+            'image_url' => collect($this->medias ?? [])->first()?->url(),
         ];
     }
 }

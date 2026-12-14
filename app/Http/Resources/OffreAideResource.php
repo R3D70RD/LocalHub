@@ -19,6 +19,8 @@ class OffreAideResource extends JsonResource
                 'id' => $this->utilisateur?->id_utilisateur,
                 'nom' => $this->utilisateur?->nom,
                 'prenom' => $this->utilisateur?->prenom,
+                'avatar_path' => $this->utilisateur?->avatar_path,
+                'avatar_url' => $this->utilisateur?->avatarUrl(),
             ],
             'cree_le' => $this->created_at?->toIso8601String(),
         ];

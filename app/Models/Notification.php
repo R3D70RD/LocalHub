@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Str;
 
 /**
  * Notification applicative stockée dans la table singulière `notification`.
@@ -48,5 +49,24 @@ class Notification extends Model
         if (! $this->estLue()) {
             $this->forceFill(['lu_at' => now()])->save();
         }
+    }
+
+    /**
+     * Lien de destination s'il est strictement interne (jamais de redirection
+     * ouverte vers un domaine externe).
+     */
+    public function lienInterne(): ?string
+    {
+        $lien = $this->data['lien'] ?? null;
+
+        if (! is_string($lien) || $lien === '') {
+            return null;
+        }
+
+        if (Str::startsWith($lien, '/') && ! Str::startsWith($lien, '//')) {
+            return $lien;
+        }
+
+        return Str::startsWith($lien, url('/')) ? $lien : null;
     }
 }

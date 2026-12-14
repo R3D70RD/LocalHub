@@ -7,7 +7,7 @@ Plateforme de quartier : les voisins publient des nouvelles, prêtent des outils
 LocalHub est une application Laravel monolithique dont PostgreSQL est l'unique source de vérité. Elle expose deux surfaces partageant la même couche de services :
 
 - une interface Web Blade avec authentification par session, destinée aux voisins ;
-- une API versionnée `/api/v1` avec jetons Sanctum, préparée pour un client Android. La version officiel Android consomme déjà les endpoints de lecture des publications ; ce contrat de lecture doit donc rester stable.
+- une API versionnée `/api/v1` avec jetons Sanctum, préparée pour un client Android. La version officiel Android consomme déjà les endpoints de lecture des publications ; ce contrat de lecture doit donc rester stable. Toutes les fonctionnalités Web (inscription/connexion mobile sans reCAPTCHA, compte/profil/avatar, profils publics, recherche, traduction, notifications, messagerie, administration) y sont exposées — voir [docs/api-v1.md](docs/api-v1.md).
 
 Le produit est centré sur la géographie locale : `pays` → `region` → `ville` → `quartier`, avec geohash, coordonnées et périmètres de visibilité.
 
@@ -42,6 +42,19 @@ docker compose exec -T app php artisan migrate:fresh --seed --force
 ```
 
 L'application est ensuite disponible sur `http://localhost:8080`.
+
+Les images (publications, outils, avatars) sont écrites sur le disque `public`
+dans `storage/app/public`. Le conteneur crée automatiquement le lien
+`public/storage` (relatif) et les permissions nécessaires au démarrage. En
+exécution hors Docker, lancer une fois :
+
+```bash
+php artisan storage:link --relative --force
+```
+
+Les images Docker configurent aussi `upload_max_filesize=8M` et
+`post_max_size=32M` (`docker/php-localhub.ini`) pour accepter les photos de
+téléphone. Hors Docker, vérifier ces valeurs dans `php.ini`.
 
 Services Compose :
 

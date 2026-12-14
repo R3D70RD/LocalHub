@@ -3,14 +3,18 @@
 Base URL : `/api/v1`
 
 Toutes les réponses sont en JSON. Les routes d'écriture exigent un jeton Sanctum
-(`Authorization: Bearer <token>`).
+(`Authorization: Bearer <token>`). Les images sont servies depuis
+`APP_URL/storage/...` (lien `public/storage` créé par `php artisan storage:link
+--relative --force`, automatiquement au démarrage Docker).
 
 ## Authentification
 
 | Méthode | Route | Description |
 |---|---|---|
 | `POST` | `/auth/token` | Échange `courriel` + `mot_de_passe` contre un jeton |
-| `GET` | `/me` | Profil du porteur du jeton |
+| `POST` | `/auth/login` | Alias sémantique de `/auth/token` |
+| `POST` | `/auth/register` | Crée un compte mobile et renvoie un jeton (sans reCAPTCHA) |
+| `GET` | `/me` | Profil complet du porteur du jeton (`avatar_url`, ville, quartier, paramètres) |
 | `POST` | `/auth/logout` | Révoque le jeton courant |
 | `GET` | `/health` | Sonde de disponibilité (publique) |
 
@@ -20,9 +24,63 @@ curl -X POST http://localhost:8080/api/v1/auth/token \
   -H 'Content-Type: application/json' \
   -d '{"courriel":"votre.courriel@exemple.ca","mot_de_passe":"votre-mot-de-passe"}'
 
+# Inscription mobile (aucun g-recaptcha-response requis ; limite de débit IP).
+curl -X POST http://localhost:8080/api/v1/auth/register \
+  -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "nom":"Tremblay","prenom":"Alex",
+    "courriel":"alex@exemple.ca",
+    "id_ville":1,"id_quartier":2,
+    "mot_de_passe":"motdepasse",
+    "mot_de_passe_confirmation":"motdepasse",
+    "locale":"fr","appareil":"Android"
+  }'
+
 > En développement uniquement, un compte de démonstration existe
 > (`alex.tremblay@localhub.test` / `password`, créé par le seeder).
 ```
+
+La réponse de connexion/inscription contient `data.token` (à envoyer dans
+`Authorization: Bearer <token>`) et `data.utilisateur` avec notamment
+`avatar_url` et la localisation.
+
+## Données de référence (publiques)
+
+| Méthode | Route | Description |
+|---|---|---|
+| `GET` | `/villes` | Villes actives avec leurs quartiers actifs (pour l'inscription et les filtres) |
+| `GET` | `/categories` | Catégories actives (publications, outils, annonces) |
+
+## Compte et profil
+
+| Méthode | Route | Description |
+|---|---|---|
+| `GET` | `/compte` | Profil complet, dernières publications et utilisateurs bloqués |
+| `POST/PUT/PATCH` | `/compte/profil` | Modifier bio, identité, langue et/ou `avatar` (multipart) ; `remove_avatar=1` pour retirer la photo |
+| `PUT/PATCH` | `/compte/localisation` | Changer de ville / quartier (`id_ville`, `id_quartier`) |
+| `PUT/PATCH` | `/compte/mot-de-passe` | Changer le mot de passe (`current_password`, `password`, `password_confirmation`) |
+| `PUT/PATCH` | `/compte/langue` | Changer la langue (`locale` : `fr` ou `en`) |
+| `DELETE` | `/compte` | Supprimer son compte (`password` requis) |
+| `GET` | `/blocages` | Liste des utilisateurs bloqués |
+
+Toutes les réponses contenant un auteur, un propriétaire, un expéditeur ou un
+membre exposent désormais `avatar_url` en plus de `avatar_path`, et les médias
+exposent `url` (URL absolue) et `chemin`.
+
+## Utilisateurs et profils publics
+
+| Méthode | Route | Description |
+|---|---|---|
+| `GET` | `/utilisateurs/{id}` | Profil public (publique) et publications visibles par le lecteur ; `404` si blocage mutuel |
+| `GET` | `/utilisateurs` | Annuaire des voisins pour la messagerie (authentifié, recherche `q`, pagination `par_page`) |
+
+## Recherche et traduction
+
+| Méthode | Route | Description |
+|---|---|---|
+| `GET` | `/recherche/publications?q=...` | Autocomplétion des publications visibles (publique) |
+| `POST` | `/publications/{id}/traduire` | Traduction à la demande (`cible` : `fr`/`en`) ; `503` si le fournisseur est désactivé |
 
 ## Fil de quartier
 
@@ -208,6 +266,7 @@ recherché, sans recherche interlangue.
 | `GET` | `/notifications` | Mes notifications |
 | `POST` | `/notifications/{id}/read` | Marquer comme lue |
 | `POST` | `/notifications/read-all` | Tout marquer comme lu |
+| `GET` | `/notifications/{id}/open` | Marquer comme lue et renvoyer `lien` (destination interne ou `null`) |
 
 ## Confiance et sécurité
 
@@ -233,6 +292,16 @@ listes du bloqueur. Un avis de prêt met à jour le score `fiabilite` (0–100) 
 | `POST` | `/messages` | Démarrer une conversation (`destinataire`) |
 | `GET` | `/messages/{id}` | Détail d’une conversation (membres) |
 | `POST` | `/messages/{id}` | Envoyer un message (`contenu`) |
+| `DELETE` | `/messages/{id}/messages/{message}` | Supprimer son propre message (suppression logique) |
+
+## Administration
+
+Réservé au rôle gestionnaire (`manager`) ; `403` pour les membres.
+
+| Méthode | Route | Description |
+|---|---|---|
+| `GET` | `/administration` | Statistiques, graphique mensuel, derniers utilisateurs/publications et médias |
+| `DELETE` | `/administration/images/{id}` | Supprimer un média (fichier + ligne `media`) |
 
 ## Suivi de publication
 
@@ -248,9 +317,10 @@ Les suiveurs reçoivent une notification lors d’un nouveau commentaire.
 | Code | Signification |
 |---|---|
 | `401` | Jeton absent ou invalide |
-| `403` | Action non autorisée (non-propriétaire, tiers au prêt) |
+| `403` | Action non autorisée (non-propriétaire, tiers au prêt, membre sur `/administration`) |
 | `409` | Conflit de prêt (outil déjà réservé, version périmée) |
 | `422` | Validation ou transition invalide |
+| `503` | Traduction indisponible (driver désactivé) |
 
 ## Vérification locale
 

@@ -32,4 +32,18 @@ class NotificationController extends Controller
 
         return response()->json(['statut' => 'ok']);
     }
+
+    /**
+     * Ouvre une notification : la marque lue et renvoie sa cible interne.
+     */
+    public function ouvrir(Notification $notification, Request $request): JsonResponse
+    {
+        $this->authorize('view', $notification);
+
+        $notification->marquerCommeLue();
+
+        return (new NotificationResource($notification))
+            ->additional(['lien' => $notification->lienInterne()])
+            ->response();
+    }
 }

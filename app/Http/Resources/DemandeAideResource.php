@@ -22,6 +22,7 @@ class DemandeAideResource extends JsonResource
                 'nom' => $this->utilisateur?->nom,
                 'prenom' => $this->utilisateur?->prenom,
                 'avatar_path' => $this->utilisateur?->avatar_path,
+                'avatar_url' => $this->utilisateur?->avatarUrl(),
             ],
             'categorie' => $this->categorie ? [
                 'id' => $this->categorie->id_categorie,

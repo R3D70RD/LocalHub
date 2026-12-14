@@ -23,6 +23,8 @@ class OutilResource extends JsonResource
                 'id' => $this->proprietaire?->id_utilisateur,
                 'nom' => $this->proprietaire?->nom,
                 'prenom' => $this->proprietaire?->prenom,
+                'avatar_path' => $this->proprietaire?->avatar_path,
+                'avatar_url' => $this->proprietaire?->avatarUrl(),
             ],
             'categorie' => $this->categorie ? [
                 'id' => $this->categorie->id_categorie,

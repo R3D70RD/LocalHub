@@ -43,7 +43,8 @@ return [
             'root' => storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
-            'throw' => false,
+            // Les échecs d'écriture doivent remonter (pas d'image perdue en silence).
+            'throw' => true,
             'report' => false,
         ],
 

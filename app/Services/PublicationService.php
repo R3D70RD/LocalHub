@@ -13,12 +13,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 class PublicationService
 {
-    public function __construct(private readonly SuiviService $suivis) {}
+    public function __construct(
+        private readonly SuiviService $suivis,
+        private readonly StockageFichierService $fichiers,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $donnees
@@ -95,7 +97,7 @@ class PublicationService
     public function supprimer(Publication $publication): void
     {
         foreach ($publication->medias as $media) {
-            Storage::disk('public')->delete($media->chemin);
+            $this->fichiers->supprimer($media->chemin);
         }
 
         $publication->delete();
@@ -161,7 +163,7 @@ class PublicationService
 
     public function supprimerMedia(Media $media): void
     {
-        Storage::disk('public')->delete($media->chemin);
+        $this->fichiers->supprimer($media->chemin);
         $media->delete();
     }
 
@@ -173,8 +175,7 @@ class PublicationService
     {
         return collect($images)
             ->filter(fn ($image) => $image instanceof UploadedFile)
-            ->map(fn (UploadedFile $image) => $image->store('publications', 'public'))
-            ->filter()
+            ->map(fn (UploadedFile $image) => $this->fichiers->enregistrer($image, 'publications'))
             ->values()
             ->all();
     }
@@ -201,7 +202,7 @@ class PublicationService
     private function supprimerFichiers(array $chemins): void
     {
         foreach ($chemins as $chemin) {
-            Storage::disk('public')->delete($chemin);
+            $this->fichiers->supprimer($chemin);
         }
     }
 }

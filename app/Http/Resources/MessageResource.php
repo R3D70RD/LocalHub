@@ -17,6 +17,8 @@ class MessageResource extends JsonResource
                 'id' => $this->expediteur?->id_utilisateur,
                 'nom' => $this->expediteur?->nom,
                 'prenom' => $this->expediteur?->prenom,
+                'avatar_path' => $this->expediteur?->avatar_path,
+                'avatar_url' => $this->expediteur?->avatarUrl(),
             ],
             'cree_le' => $this->created_at?->toIso8601String(),
         ];

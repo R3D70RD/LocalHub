@@ -4,19 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Models\Quartier;
 use App\Models\Ville;
+use App\Services\StockageFichierService;
 use App\Support\Geohash;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
 class CompteController extends Controller
 {
+    public function __construct(private readonly StockageFichierService $fichiers) {}
+
     public function show(Request $request): View
     {
         return view('account.show', [
@@ -46,16 +48,18 @@ class CompteController extends Controller
         $attributs = ['bio' => $data['bio'] ?? null];
 
         if ($request->boolean('remove_avatar') && $user->avatar_path) {
-            Storage::disk('public')->delete($user->avatar_path);
+            $this->fichiers->supprimer($user->avatar_path);
             $attributs['avatar_path'] = null;
         }
 
         if ($request->hasFile('avatar')) {
+            $nouveauChemin = $this->fichiers->enregistrer($request->file('avatar'), 'avatars');
+
             if ($user->avatar_path) {
-                Storage::disk('public')->delete($user->avatar_path);
+                $this->fichiers->supprimer($user->avatar_path);
             }
 
-            $attributs['avatar_path'] = $request->file('avatar')->store('avatars', 'public');
+            $attributs['avatar_path'] = $nouveauChemin;
         }
 
         $user->update($attributs);
@@ -134,6 +138,10 @@ class CompteController extends Controller
         ]);
 
         $user = $request->user();
+
+        if ($user->avatar_path) {
+            $this->fichiers->supprimer($user->avatar_path);
+        }
 
         Auth::logout();
         $user->delete();

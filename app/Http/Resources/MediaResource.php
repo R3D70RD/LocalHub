@@ -16,6 +16,9 @@ class MediaResource extends JsonResource
             'type' => $this->type,
             'alt' => $this->alt,
             'ordre' => $this->ordre,
+            'cible_type' => $this->cible_type,
+            'cible_id' => $this->cible_id,
+            'cree_le' => $this->created_at?->toIso8601String(),
         ];
     }
 }

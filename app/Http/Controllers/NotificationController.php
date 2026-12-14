@@ -6,7 +6,6 @@ use App\Models\Notification;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class NotificationController extends Controller
 {
@@ -35,9 +34,9 @@ class NotificationController extends Controller
 
         $notification->marquerCommeLue();
 
-        $lien = $notification->data['lien'] ?? null;
+        $lien = $notification->lienInterne();
 
-        if (is_string($lien) && $lien !== '' && $this->lienInterne($lien)) {
+        if ($lien !== null) {
             return redirect()->to($lien);
         }
 
@@ -49,17 +48,5 @@ class NotificationController extends Controller
         $request->user()->unreadNotifications()->update(['lu_at' => now()]);
 
         return back()->with('status', __('interface.notifications_read'));
-    }
-
-    /**
-     * N'autorise que les destinations internes : jamais de redirection ouverte.
-     */
-    private function lienInterne(string $lien): bool
-    {
-        if (Str::startsWith($lien, '/') && ! Str::startsWith($lien, '//')) {
-            return true;
-        }
-
-        return Str::startsWith($lien, url('/'));
     }
 }

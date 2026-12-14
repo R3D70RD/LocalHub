@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AnnonceController;
 use App\Http\Controllers\Api\AnnonceMessageController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\AvisPretController;
 use App\Http\Controllers\Api\BlocageController;
 use App\Http\Controllers\Api\CommentaireController;
+use App\Http\Controllers\Api\CompteController;
 use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\DemandeAideController;
 use App\Http\Controllers\Api\EvenementController;
@@ -20,10 +22,14 @@ use App\Http\Controllers\Api\OutilController;
 use App\Http\Controllers\Api\PretController;
 use App\Http\Controllers\Api\PublicationController;
 use App\Http\Controllers\Api\ReactionController;
+use App\Http\Controllers\Api\RechercheController;
+use App\Http\Controllers\Api\ReferenceController;
 use App\Http\Controllers\Api\RencontreController;
 use App\Http\Controllers\Api\RencontreMembreController;
 use App\Http\Controllers\Api\SignalementController;
 use App\Http\Controllers\Api\SuiviController;
+use App\Http\Controllers\Api\TraductionController;
+use App\Http\Controllers\Api\UtilisateurController;
 use App\Http\Middleware\EnsureManager;
 use Illuminate\Support\Facades\Route;
 
@@ -33,11 +39,23 @@ Route::get('/health', fn () => response()->json([
     'application' => config('app.name'),
 ]));
 
+// Authentification mobile (jetons Sanctum). L'API n'exige pas de reCAPTCHA.
 Route::post('/auth/token', [AuthController::class, 'store'])
     ->middleware('throttle:auth');
+Route::post('/auth/login', [AuthController::class, 'login'])
+    ->middleware('throttle:auth');
+Route::post('/auth/register', [AuthController::class, 'register'])
+    ->middleware('throttle:inscription');
+
+// Données de référence pour l'inscription et les formulaires mobiles.
+Route::get('/villes', [ReferenceController::class, 'villes']);
+Route::get('/categories', [ReferenceController::class, 'categories']);
 
 // Lecture publique du fil et des entités.
 Route::get('/fil', [FilController::class, 'index']);
+Route::get('/recherche/publications', [RechercheController::class, 'publications']);
+Route::get('/utilisateurs/{utilisateur}', [UtilisateurController::class, 'show'])
+    ->whereNumber('utilisateur');
 Route::get('/publications', [PublicationController::class, 'index']);
 Route::get('/publications/{publication}', [PublicationController::class, 'show'])->whereNumber('publication');
 Route::get('/outils', [OutilController::class, 'index']);
@@ -55,6 +73,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/auth/logout', [AuthController::class, 'destroy']);
 
+    // Compte et profil (parité avec /compte du Web).
+    Route::get('/compte', [CompteController::class, 'show']);
+    Route::match(['post', 'put', 'patch'], '/compte/profil', [CompteController::class, 'updateProfil']);
+    Route::match(['put', 'patch'], '/compte/localisation', [CompteController::class, 'updateLocalisation']);
+    Route::match(['put', 'patch'], '/compte/mot-de-passe', [CompteController::class, 'updatePassword']);
+    Route::match(['put', 'patch'], '/compte/langue', [CompteController::class, 'updateLocale']);
+    Route::delete('/compte', [CompteController::class, 'destroy']);
+
     Route::post('/publications', [PublicationController::class, 'store']);
     Route::match(['put', 'patch'], '/publications/{publication}', [PublicationController::class, 'update'])->whereNumber('publication');
     Route::delete('/publications/{publication}', [PublicationController::class, 'destroy'])->whereNumber('publication');
@@ -63,6 +89,8 @@ Route::middleware('auth:sanctum')->group(function () {
         ->middleware('throttle:messages')->whereNumber('publication');
     Route::post('/publications/{publication}/reactions', [ReactionController::class, 'toggle'])
         ->middleware('throttle:messages')->whereNumber('publication');
+    Route::post('/publications/{publication}/traduire', [TraductionController::class, 'traduirePublication'])
+        ->middleware('throttle:30,1')->whereNumber('publication');
 
     Route::delete('/medias/{media}', [MediaController::class, 'destroy'])->whereNumber('media');
 
@@ -119,12 +147,19 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/moderation', [ModerationController::class, 'index'])->middleware(EnsureManager::class);
     Route::post('/moderation/{signalement}/traiter', [ModerationController::class, 'traiter'])
         ->middleware([EnsureManager::class, 'throttle:mutations'])->whereNumber('signalement');
+    Route::get('/utilisateurs', [UtilisateurController::class, 'index']);
+    Route::get('/blocages', [BlocageController::class, 'index']);
     Route::post('/utilisateurs/{utilisateur}/bloquer', [BlocageController::class, 'store'])
         ->middleware('throttle:mutations')->whereNumber('utilisateur');
     Route::delete('/utilisateurs/{utilisateur}/bloquer', [BlocageController::class, 'destroy'])
         ->middleware('throttle:mutations')->whereNumber('utilisateur');
     Route::post('/prets/{pret}/avis', [AvisPretController::class, 'store'])
         ->middleware('throttle:mutations')->whereNumber('pret');
+
+    // Administration (gestionnaire uniquement)
+    Route::get('/administration', [AdminController::class, 'index'])->middleware(EnsureManager::class);
+    Route::delete('/administration/images/{media}', [AdminController::class, 'destroyImage'])
+        ->middleware([EnsureManager::class, 'throttle:mutations'])->whereNumber('media');
 
     // Messagerie privée
     Route::get('/messages', [ConversationController::class, 'index']);
@@ -133,6 +168,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/messages/{conversation}', [ConversationController::class, 'show'])->whereNumber('conversation');
     Route::post('/messages/{conversation}', [ConversationController::class, 'store'])
         ->middleware('throttle:messages')->whereNumber('conversation');
+    Route::delete('/messages/{conversation}/messages/{message}', [ConversationController::class, 'destroyMessage'])
+        ->middleware('throttle:mutations')
+        ->whereNumber('conversation')
+        ->whereNumber('message');
 
     // Suivi de publication
     Route::post('/publications/{publication}/suivre', [SuiviController::class, 'store'])
@@ -144,5 +183,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/notifications/read-all', [NotificationController::class, 'toutLire'])
         ->middleware('throttle:notifications');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'lire'])
+        ->middleware('throttle:notifications')->whereNumber('notification');
+    Route::get('/notifications/{notification}/open', [NotificationController::class, 'ouvrir'])
         ->middleware('throttle:notifications')->whereNumber('notification');
 });
